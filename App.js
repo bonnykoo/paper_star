@@ -3,7 +3,7 @@ import { View, ScrollView, Pressable, StyleSheet, ActivityIndicator } from 'reac
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
-import Star from './src/components/Star';
+import TabBar from './src/components/TabBar';
 import StartPage from './src/screens/StartPage';
 import PlanPage from './src/screens/PlanPage';
 import JarsPage from './src/screens/JarsPage';
@@ -13,7 +13,6 @@ import FoldScreen from './src/screens/FoldScreen';
 import { colors } from './src/theme';
 import { loadState, saveState, freshState, newId, subjectName, jarItems } from './src/data';
 
-const PAGES = ['Next steps', 'Start', 'Jars', 'Study together'];
 const START_PAGE = 1;
 
 export default function App() {
@@ -144,7 +143,7 @@ export default function App() {
         {mode === 'home' ? (
           <View style={styles.fill} onLayout={(e) => {
             setWidth(e.nativeEvent.layout.width);
-            setHeight(e.nativeEvent.layout.height - 52);
+            setHeight(e.nativeEvent.layout.height - 62);
           }}>
             {width > 0 ? (
               <ScrollView
@@ -185,20 +184,7 @@ export default function App() {
               </ScrollView>
             ) : null}
 
-            <View style={styles.dots}>
-              {PAGES.map((name, i) => (
-                <Pressable
-                  key={name}
-                  accessibilityRole="button"
-                  accessibilityLabel={name}
-                  accessibilityState={{ selected: i === page }}
-                  onPress={() => goToPage(i)}
-                  style={styles.dot}
-                >
-                  {i === page ? <Star size={16} /> : <View style={styles.dotInner} />}
-                </Pressable>
-              ))}
-            </View>
+            <TabBar current={page} onSelect={goToPage} />
           </View>
         ) : null}
       </SafeAreaView>
@@ -208,7 +194,4 @@ export default function App() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.paper },
-  dots: { flexDirection: 'row', justifyContent: 'center', paddingVertical: 4 },
-  dot: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  dotInner: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#BDBDBD' },
 });

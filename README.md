@@ -18,6 +18,7 @@ Paper Star helps students get past the hardest first minutes of studying by shri
 | **Subject jars** | Each subject has a jar. Tap a jar to unfold its stars and reread every note with its date. Jars quiet for 7+ days are pointed out. Tap **+** to add a new jar. |
 | **Next steps list** | Add, reorder ("Do next") and remove steps. |
 | **Study together** | See who is studying now and join them. No hours, star counts or rankings are shown. |
+| **Tab bar** | A bottom tab bar with a line icon and label for each section (Next steps, Start, Jars, Together). The current tab is filled black. Swiping between sections still works. |
 | **Demo speed** | In Next steps → Settings, one second counts as one minute. |
 
 Data is saved on the device. The app starts with sample subjects, steps and stars; Settings → Reset demo data restores them.
@@ -56,6 +57,7 @@ src/papers.js                 Star papers and the 10-star unlocks
 src/screens/StartPage.js      Home: the next step and one Start button
 src/screens/FocusScreen.js    5-minute start, keep-going prompt, timer
 src/components/DrawPad.js     Trace a star to check off a step
+src/components/TabBar.js      Bottom tab bar with icons and labels
 src/screens/FoldScreen.js     Note, next step, check-off and the folding animation
 src/screens/JarsPage.js       Subject jars; tap to unfold notes, + to add a jar
 src/screens/PlanPage.js       Next steps and settings
