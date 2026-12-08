@@ -11,7 +11,7 @@ import JarsPage from './src/screens/JarsPage';
 import FriendsPage, { FRIENDS } from './src/screens/FriendsPage';
 import FocusScreen, { elapsedMinutes } from './src/screens/FocusScreen';
 import FoldScreen from './src/screens/FoldScreen';
-import { colors } from './src/theme';
+import { colors, QUICK_START_MINUTES } from './src/theme';
 import { loadState, saveState, freshState, newId, subjectName, jarItems } from './src/data';
 
 const START_PAGE = 1;
@@ -21,6 +21,7 @@ export default function App() {
   const [mode, setMode] = useState('home'); // home | focus | fold
   const [last, setLast] = useState(null); // the session being folded
   const [page, setPage] = useState(START_PAGE);
+  const [duration, setDuration] = useState(QUICK_START_MINUTES); // quick start by default
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
   const pager = useRef(null);
@@ -66,7 +67,8 @@ export default function App() {
         stepId: step?.id || null,
         stepText: step?.text || null,
         withFriend,
-        keepGoing: false,
+        targetMinutes: duration,
+        extended: false,
         demoSpeed: s.demoSpeed,
       },
     }));
@@ -121,7 +123,7 @@ export default function App() {
         {mode === 'focus' && state.active ? (
           <FocusScreen
             active={state.active}
-            onKeepGoing={() => update((s) => ({ ...s, active: { ...s.active, keepGoing: true } }))}
+            onExtend={(target) => update((s) => ({ ...s, active: { ...s.active, targetMinutes: target, extended: true } }))}
             onEnd={endSession}
             onCancel={() => {
               // Stopped before 15 seconds: nothing is saved and no star is folded.
@@ -186,6 +188,8 @@ export default function App() {
                         gifts: [...(s.gifts || []), g],
                       }))
                     }
+                    duration={duration}
+                    onDuration={setDuration}
                     onStart={() => start()}
                   />
                 </View>

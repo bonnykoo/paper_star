@@ -2,13 +2,18 @@ import { useEffect, useState } from 'react';
 import { View, Text, Pressable, Modal, StyleSheet } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Haptics from 'expo-haptics';
-import { colors, START_MINUTES, SESSION_MINUTES, MIN_SECONDS } from '../theme';
+import { colors, QUICK_START_MINUTES, EXTENSIONS, MAX_OVERTIME_MINUTES, MIN_SECONDS } from '../theme';
 
 // Minutes studied, worked out from the start time so the session keeps counting
 // if the phone locks or the app closes (automatic tracking).
+export function targetOf(active) {
+  return active.targetMinutes || QUICK_START_MINUTES;
+}
+
 export function elapsedMinutes(active, now = Date.now()) {
   const factor = active.demoSpeed ? 60 : 1;
-  return Math.min(SESSION_MINUTES, Math.max(0, ((now - active.startedAt) / 60000) * factor));
+  const cap = targetOf(active) + MAX_OVERTIME_MINUTES;
+  return Math.min(cap, Math.max(0, ((now - active.startedAt) / 60000) * factor));
 }
 
 function clock(minutes) {
@@ -16,7 +21,7 @@ function clock(minutes) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-export default function FocusScreen({ active, onKeepGoing, onEnd, onCancel }) {
+export default function FocusScreen({ active, onExtend, onEnd, onCancel }) {
   const [tooQuick, setTooQuick] = useState(false);
   useKeepAwake();
   const [now, setNow] = useState(Date.now());
@@ -32,24 +37,25 @@ export default function FocusScreen({ active, onKeepGoing, onEnd, onCancel }) {
   const canFold = realSeconds >= MIN_SECONDS;
   const secondsToFold = Math.max(1, Math.ceil(MIN_SECONDS - realSeconds));
   const stop = () => (canFold ? onEnd(minutes) : setTooQuick(true));
-  const pastStart = minutes >= START_MINUTES;
-  const asking = pastStart && !active.keepGoing;
-  const done = minutes >= SESSION_MINUTES;
+  const target = targetOf(active);
+  const timeUp = minutes >= target;
+  // Nobody answered "time's up" for 30 minutes: end and save the session.
+  const abandoned = minutes >= target + MAX_OVERTIME_MINUTES;
 
   useEffect(() => {
-    if (pastStart) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-  }, [pastStart]);
+    if (timeUp) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  }, [timeUp, target]);
 
   useEffect(() => {
-    if (done) onEnd(SESSION_MINUTES);
-  }, [done]);
+    if (abandoned) onEnd(minutes);
+  }, [abandoned]);
 
-  const big = active.keepGoing ? clock(SESSION_MINUTES - minutes) : pastStart ? clock(minutes) : clock(START_MINUTES - minutes);
-  const caption = active.keepGoing
-    ? 'Left in this session'
-    : pastStart
-    ? 'Studied so far'
-    : null; // the first 5 minutes show just the timer
+  // Add time from now if the student has already run over.
+  const extend = (n) => onExtend(Math.max(target, Math.ceil(minutes)) + n);
+
+  const big = timeUp ? clock(minutes) : clock(target - minutes);
+  const caption = timeUp ? 'Studied so far' : null; // while counting down, just the timer
+  const firstPeriod = !active.extended;
 
   return (
     <View style={styles.wrap}>
@@ -64,13 +70,24 @@ export default function FocusScreen({ active, onKeepGoing, onEnd, onCancel }) {
         {caption ? <Text style={styles.caption}>{caption}</Text> : null}
       </View>
 
-      {asking ? (
+      {timeUp ? (
         <View style={styles.ask}>
-          <Text style={styles.askTitle}>You started. That was the hard part.</Text>
-          <Text style={styles.askSub}>Keep going to 25 minutes, or stop here. Either way you fold a star.</Text>
-          <Pressable accessibilityRole="button" onPress={onKeepGoing} style={styles.primary}>
-            <Text style={styles.primaryText}>Keep going</Text>
-          </Pressable>
+          <Text style={styles.askTitle}>{firstPeriod ? 'You started. That was the hard part.' : "Time's up."}</Text>
+          <Text style={styles.askSub}>Add more time, or stop here. Either way you fold a star.</Text>
+          <View style={styles.extendRow}>
+            {EXTENSIONS.map((n) => (
+              <Pressable
+                key={n}
+                accessibilityRole="button"
+                accessibilityLabel={`Add ${n} minutes`}
+                onPress={() => extend(n)}
+                style={styles.extend}
+              >
+                <Text style={styles.extendText}>+{n}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={styles.extendUnit}>minutes</Text>
           <Pressable accessibilityRole="button" onPress={stop} style={styles.ghost}>
             <Text style={styles.ghostText}>Stop here</Text>
           </Pressable>
@@ -122,6 +139,10 @@ const styles = StyleSheet.create({
   ask: { backgroundColor: '#1C1C1C', borderRadius: 18, padding: 18 },
   askTitle: { color: '#fff', fontSize: 18, fontWeight: '600' },
   askSub: { color: colors.mutedOnDark, fontSize: 14, marginTop: 6, marginBottom: 14, lineHeight: 20 },
+  extendRow: { flexDirection: 'row', gap: 8 },
+  extend: { flex: 1, height: 54, borderRadius: 14, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  extendText: { color: colors.ink, fontSize: 18, fontWeight: '700' },
+  extendUnit: { color: colors.mutedOnDark, fontSize: 12, textAlign: 'center', marginTop: 6 },
   primary: { height: 54, borderRadius: 14, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: colors.ink, fontSize: 17, fontWeight: '600' },
   ghost: { height: 48, alignItems: 'center', justifyContent: 'center', marginTop: 4 },

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { View, Text, Pressable, Modal, StyleSheet } from 'react-native';
 import Star from '../components/Star';
-import { colors } from '../theme';
+import { colors, DURATIONS, QUICK_START_MINUTES } from '../theme';
 import { FRIEND_PAPER } from '../papers';
 
 // Home: one concrete next step and one button. Starting means "just 5 minutes".
-export default function StartPage({ step, subject, friendStudying, gift, onKeepGift, onStart }) {
+export default function StartPage({ step, subject, friendStudying, gift, onKeepGift, duration, onDuration, onStart }) {
   const [reading, setReading] = useState(null);
   return (
     <View style={styles.wrap}>
@@ -33,7 +33,24 @@ export default function StartPage({ step, subject, friendStudying, gift, onKeepG
       <View style={styles.center}>
         <Text style={styles.label}>{step ? `Up next · ${subject}` : 'Up next'}</Text>
         <Text style={styles.step}>{step ? step.text : 'Free study'}</Text>
-        <Text style={styles.hint}>Just 5 minutes. You can stop after.</Text>
+        <Text style={styles.hint}>Quick start is {QUICK_START_MINUTES} minutes. Choose longer if you like.</Text>
+        <View style={styles.durations} accessibilityRole="radiogroup" accessibilityLabel="How long">
+          {DURATIONS.map((m) => {
+            const on = duration === m;
+            return (
+              <Pressable
+                key={m}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${m} minutes`}
+                onPress={() => onDuration(m)}
+                style={[styles.dur, on && styles.durOn]}
+              >
+                <Text style={[styles.durText, on && { color: '#fff' }]}>{m} min</Text>
+              </Pressable>
+            );
+          })}
+        </View>
         {friendStudying ? (
           <View style={styles.friend}>
             <View style={styles.liveDot} />
@@ -44,7 +61,7 @@ export default function StartPage({ step, subject, friendStudying, gift, onKeepG
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Start 5 minutes"
+        accessibilityLabel={`Start ${duration} minutes`}
         onPress={onStart}
         style={({ pressed }) => [styles.start, pressed && { opacity: 0.85 }]}
       >
@@ -92,6 +109,10 @@ const styles = StyleSheet.create({
   keepText: { color: '#fff', fontSize: 17, fontWeight: '600' },
   label: { fontSize: 14, color: colors.muted, fontWeight: '500' },
   step: { fontSize: 36, lineHeight: 42, fontWeight: '700', letterSpacing: -1, color: colors.ink, marginTop: 8 },
+  durations: { flexDirection: 'row', gap: 8, marginTop: 16 },
+  dur: { flex: 1, height: 44, borderRadius: 22, borderWidth: 1, borderColor: '#CFCFCD', alignItems: 'center', justifyContent: 'center' },
+  durOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  durText: { fontSize: 14, fontWeight: '600', color: colors.ink },
   hint: { fontSize: 16, color: colors.muted, marginTop: 12 },
   friend: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 28 },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ink },

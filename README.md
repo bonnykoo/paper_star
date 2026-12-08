@@ -8,10 +8,10 @@ Paper Star helps students get past the hardest first minutes of studying by shri
 
 | Feature | What works |
 |---|---|
-| **A small start** | Start shows one small, concrete next task, like "Problems 7–10", and begins a 5-minute "just begin" timer. |
+| **A small start** | Start shows one small, concrete next task. Quick start is 5 minutes, or the student picks 15, 25 or 45 before starting. |
 | **15-second minimum** | Stopping before 15 real seconds shows "Too quick to fold a star" with Keep going or Stop anyway; stopping anyway saves nothing. This stops tap-spamming without locking anyone in. |
 | **Welcome** | A one-time welcome screen explains the three ideas: start small, fold a star, reread your jars. Reset demo data shows it again. |
-| **Keep going?** | After 5 minutes the app asks whether to continue to 25 minutes or stop. Either way the session counts. |
+| **Add more time** | When time is up, the phone buzzes and offers +5, +10, +15 or +30 minutes, or Stop here. Students can extend as often as they like; an unanswered prompt ends the session after 30 extra minutes. |
 | **Automatic tracking** | Time is counted from the start time, so it keeps counting if the phone locks or the app closes. The session is saved before any question is asked. |
 | **Note-stars** | Each session folds into one paper star holding a one-line note: "What did you get done?" Suggestions make it one tap, and **Skip for now** skips both questions. |
 | **Draw your star** | Each star is folded by tracing it through five points with a finger, or with **Skip drawing** for anyone who can't or doesn't want to draw. For a task session, the student first picks "Finished, check it off" or "Not finished, keep it". |
@@ -53,13 +53,13 @@ When the build finishes, open the build page on expo.dev and copy its URL.
 
 ```
 App.js                        Screen flow and the swipeable home sections
-src/theme.js                  Colours and session rules (5-minute start, 25-minute session)
+src/theme.js                  Colours and session rules (quick start, lengths, extensions)
 src/data.js                   Saving, sample data, jars
 src/components/Star.js        Folded paper star
 src/components/Jar.js         Jar filled with stars
 src/papers.js                 Star papers and the 10-star unlocks
 src/screens/StartPage.js      Home: the next task and one Start button
-src/screens/FocusScreen.js    5-minute start, keep-going prompt, timer
+src/screens/FocusScreen.js    Timer, time's-up prompt and extensions
 src/components/DrawPad.js     Trace a star to check off a task
 src/components/TabBar.js      Bottom tab bar with icons and labels
 src/screens/FoldScreen.js     Note, next task, check-off and the folding animation
