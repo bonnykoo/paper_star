@@ -9,6 +9,8 @@ Paper Star helps students get past the hardest first minutes of studying by shri
 | Feature | What works |
 |---|---|
 | **A small start** | Start shows one small, concrete next task, like "Problems 7–10", and begins a 5-minute "just begin" timer. |
+| **15-second minimum** | Stopping before 15 real seconds shows "Too quick to fold a star" with Keep going or Stop anyway; stopping anyway saves nothing. This stops tap-spamming without locking anyone in. |
+| **Welcome** | A one-time welcome screen explains the three ideas: start small, fold a star, reread your jars. Reset demo data shows it again. |
 | **Keep going?** | After 5 minutes the app asks whether to continue to 25 minutes or stop. Either way the session counts. |
 | **Automatic tracking** | Time is counted from the start time, so it keeps counting if the phone locks or the app closes. The session is saved before any question is asked. |
 | **Note-stars** | Each session folds into one paper star holding a one-line note: "What did you get done?" Suggestions make it one tap, and **Skip for now** skips both questions. |

@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import TabBar from './src/components/TabBar';
+import WelcomeModal from './src/components/WelcomeModal';
 import StartPage from './src/screens/StartPage';
 import PlanPage from './src/screens/PlanPage';
 import JarsPage from './src/screens/JarsPage';
@@ -122,6 +123,11 @@ export default function App() {
             active={state.active}
             onKeepGoing={() => update((s) => ({ ...s, active: { ...s.active, keepGoing: true } }))}
             onEnd={endSession}
+            onCancel={() => {
+              // Stopped before 15 seconds: nothing is saved and no star is folded.
+              update((s) => ({ ...s, active: null }));
+              goHome();
+            }}
           />
         ) : null}
 
@@ -193,6 +199,7 @@ export default function App() {
             ) : null}
 
             <TabBar current={page} onSelect={goToPage} />
+            <WelcomeModal visible={!state.welcomed} onClose={() => update((s) => ({ ...s, welcomed: true }))} />
           </View>
         ) : null}
       </SafeAreaView>

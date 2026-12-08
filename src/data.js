@@ -44,6 +44,7 @@ function sampleState() {
     sent: {}, // friend name -> time the last star was sent
     active: null,
     demoSpeed: false,
+    welcomed: false, // the welcome screen shows once
   };
 }
 
