@@ -14,7 +14,8 @@ const TIPS = [
 ];
 const OUTLINE = 'M130 22L193 222L27 100L233 100L67 222Z';
 const FILLED = '130,22 155,100 233,100 170,148 193,222 130,176 67,222 90,148 27,100 105,100';
-const HIT_RADIUS = 36;
+const HIT_RADIUS = 26; // how close the finger must get to a point for it to count
+const CLOSE_RADIUS = 20; // how close to the starting point to close the star
 
 // Trace a star through five points to check something off, like ticking a box.
 export default function DrawPad({ ink = '#111111', bg = '#FFFFFF', onComplete }) {
@@ -22,7 +23,23 @@ export default function DrawPad({ ink = '#111111', bg = '#FFFFFF', onComplete })
   const [visited, setVisited] = useState([false, false, false, false, false]);
   const visitedRef = useRef(visited);
   const doneRef = useRef(false);
-  const done = visited.every(Boolean);
+  const firstTipRef = useRef(null); // the point the star was started from
+  const [closing, setClosing] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const finish = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    setDone(true);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    setTimeout(() => onComplete && onComplete(), 450);
+  };
+
+  const near = (i, x, y, r) => {
+    const dx = TIPS[i][0] - x;
+    const dy = TIPS[i][1] - y;
+    return dx * dx + dy * dy < r * r;
+  };
 
   const addPoint = (x, y, startNew) => {
     if (doneRef.current) return;
@@ -34,21 +51,25 @@ export default function DrawPad({ ink = '#111111', bg = '#FFFFFF', onComplete })
       else next[next.length - 1] += ` ${px},${py}`;
       return next;
     });
-    const nextVisited = visitedRef.current.map((seen, i) => {
-      const dx = TIPS[i][0] - px;
-      const dy = TIPS[i][1] - py;
-      return seen || dx * dx + dy * dy < HIT_RADIUS * HIT_RADIUS;
-    });
+    // Once all five points are touched, the star completes when the line
+    // comes back to the point it started from.
+    if (visitedRef.current.every(Boolean)) {
+      if (firstTipRef.current !== null && near(firstTipRef.current, px, py, CLOSE_RADIUS)) finish();
+      return;
+    }
+    const nextVisited = visitedRef.current.map((seen, i) => seen || near(i, px, py, HIT_RADIUS));
     if (nextVisited.some((v, i) => v && !visitedRef.current[i])) {
+      if (firstTipRef.current === null) firstTipRef.current = nextVisited.findIndex(Boolean);
       visitedRef.current = nextVisited;
       setVisited(nextVisited);
       Haptics.selectionAsync().catch(() => {});
-      if (nextVisited.every(Boolean)) {
-        doneRef.current = true;
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-        setTimeout(() => onComplete && onComplete(), 450);
-      }
+      if (nextVisited.every(Boolean)) setClosing(true);
     }
+  };
+
+  // Lifting the finger after touching all five points also completes it.
+  const release = () => {
+    if (visitedRef.current.every(Boolean)) finish();
   };
 
   const pan = useRef(
@@ -57,6 +78,8 @@ export default function DrawPad({ ink = '#111111', bg = '#FFFFFF', onComplete })
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: (e) => addPoint(e.nativeEvent.locationX, e.nativeEvent.locationY, true),
       onPanResponderMove: (e) => addPoint(e.nativeEvent.locationX, e.nativeEvent.locationY, false),
+      onPanResponderRelease: () => release(),
+      onPanResponderTerminate: () => release(),
     })
   ).current;
 
@@ -76,7 +99,15 @@ export default function DrawPad({ ink = '#111111', bg = '#FFFFFF', onComplete })
               <Polyline key={i} points={p} fill="none" stroke={ink} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
             ))}
             {TIPS.map(([x, y], i) => (
-              <Circle key={i} cx={x} cy={y} r={9} fill={visited[i] ? ink : bg} stroke={ink} strokeWidth={2} />
+              <Circle
+                key={i}
+                cx={x}
+                cy={y}
+                r={closing && i === firstTipRef.current ? 13 : 9}
+                fill={visited[i] ? ink : bg}
+                stroke={ink}
+                strokeWidth={2}
+              />
             ))}
           </>
         )}
