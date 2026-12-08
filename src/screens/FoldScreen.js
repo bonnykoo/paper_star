@@ -153,6 +153,9 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
         <View style={styles.padWrap}>
           <DrawPad onComplete={() => fold(!finished)} />
         </View>
+        <Pressable accessibilityRole="button" onPress={() => fold(!finished)} style={styles.outline}>
+          <Text style={styles.outlineText}>Skip drawing</Text>
+        </Pressable>
         <Pressable accessibilityRole="button" onPress={() => setDrawing(false)} style={styles.ghost}>
           <Text style={styles.ghostText}>Back to my note</Text>
         </Pressable>
