@@ -19,6 +19,8 @@ Paper Star helps students get past the hardest first minutes of studying by shri
 | **Next tasks list** | Add, reorder ("Do next") and remove tasks. Each one should be small enough to start in 5 minutes. |
 | **Study together** | See who is studying now and join them. No hours, star counts or rankings are shown. |
 | **Tab bar** | A bottom tab bar with a line icon and label for each section (Next tasks, Start, Jars, Together). The current tab is filled black. Swiping between sections still works. |
+| **Send a star** | On Together, send a friend a lavender friend star with a short note (quick picks or up to 60 characters). Each friend can get one star from you every 12 hours. |
+| **Receiving a star** | A card on Start says who sent you a star; tap it to unfold the note, then keep it on the **From friends** shelf in Jars. Friend stars don't count toward unlocking papers. The sample data includes one waiting star from Hana. |
 | **Demo speed** | In Next tasks → Settings, one second counts as one minute. |
 
 Data is saved on the device. The app starts with sample jars, tasks and stars; Settings → Reset demo data restores them.

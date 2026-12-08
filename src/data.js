@@ -38,6 +38,10 @@ function sampleState() {
       { id: 'x9', subjectId: 'math', startedAt: now - 1 * DAY, minutes: 25, note: 'Did problems 1–6, quadratics' },
     ],
     paper: 'ink',
+    // Stars from friends: waiting to be opened, then kept on the From friends shelf.
+    inbox: [{ id: 'g1', from: 'Hana', note: "You've got this! Quadratics are almost done.", at: now - 60 * 60 * 1000 }],
+    gifts: [{ id: 'g0', from: 'Min', note: 'Proud of you for starting today', at: now - 4 * DAY }],
+    sent: {}, // friend name -> time the last star was sent
     active: null,
     demoSpeed: false,
   };

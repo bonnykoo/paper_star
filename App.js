@@ -172,6 +172,14 @@ export default function App() {
                     step={step}
                     subject={step ? subjectName(state, step.subjectId) : null}
                     friendStudying={friendStudying}
+                    gift={state.inbox?.[0]}
+                    onKeepGift={(g) =>
+                      update((s) => ({
+                        ...s,
+                        inbox: (s.inbox || []).filter((x) => x.id !== g.id),
+                        gifts: [...(s.gifts || []), g],
+                      }))
+                    }
                     onStart={() => start()}
                   />
                 </View>
@@ -179,7 +187,7 @@ export default function App() {
                   <JarsPage state={state} update={update} />
                 </View>
                 <View style={{ width, height }}>
-                  <FriendsPage showMe={state.showMe} update={update} onJoin={(name) => start(name)} />
+                  <FriendsPage showMe={state.showMe} sent={state.sent} update={update} onJoin={(name) => start(name)} />
                 </View>
               </ScrollView>
             ) : null}

@@ -1,15 +1,34 @@
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { View, Text, Pressable, Modal, StyleSheet } from 'react-native';
 import Star from '../components/Star';
 import { colors } from '../theme';
+import { FRIEND_PAPER } from '../papers';
 
 // Home: one concrete next step and one button. Starting means "just 5 minutes".
-export default function StartPage({ step, subject, friendStudying, onStart }) {
+export default function StartPage({ step, subject, friendStudying, gift, onKeepGift, onStart }) {
+  const [reading, setReading] = useState(null);
   return (
     <View style={styles.wrap}>
       <View style={styles.brand}>
         <Star size={20} />
         <Text style={styles.brandText}>Paper Star</Text>
       </View>
+
+      {gift ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${gift.from} sent you a star. Open it.`}
+          onPress={() => setReading(gift)}
+          style={styles.gift}
+        >
+          <Star size={30} paper={FRIEND_PAPER} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.giftTitle}>{gift.from} sent you a star</Text>
+            <Text style={styles.giftSub}>Tap to unfold the note inside</Text>
+          </View>
+          <Text style={styles.giftOpen}>Open</Text>
+        </Pressable>
+      ) : null}
 
       <View style={styles.center}>
         <Text style={styles.label}>{step ? `Up next · ${subject}` : 'Up next'}</Text>
@@ -32,6 +51,26 @@ export default function StartPage({ step, subject, friendStudying, onStart }) {
         <Star size={22} fill="#fff" />
         <Text style={styles.startText}>Start</Text>
       </Pressable>
+
+      <Modal visible={!!reading} transparent animationType="fade" onRequestClose={() => setReading(null)}>
+        <View style={styles.scrim}>
+          <View style={styles.card}>
+            <Star size={84} paper={FRIEND_PAPER} />
+            <Text style={styles.cardFrom}>From {reading?.from}</Text>
+            <Text style={styles.cardNote}>"{reading?.note}"</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                onKeepGift(reading);
+                setReading(null);
+              }}
+              style={styles.keep}
+            >
+              <Text style={styles.keepText}>Keep it in my jars</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -41,6 +80,16 @@ const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   brandText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   center: { flex: 1, justifyContent: 'center' },
+  gift: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#C3B1E6', backgroundColor: '#F6F2FC' },
+  giftTitle: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  giftSub: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  giftOpen: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  card: { width: '100%', maxWidth: 360, backgroundColor: '#fff', borderRadius: 22, padding: 28, alignItems: 'center' },
+  cardFrom: { fontSize: 14, color: colors.muted, fontWeight: '500', marginTop: 16 },
+  cardNote: { fontSize: 24, fontWeight: '700', color: colors.ink, textAlign: 'center', marginTop: 8, lineHeight: 30 },
+  keep: { alignSelf: 'stretch', height: 54, borderRadius: 16, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
+  keepText: { color: '#fff', fontSize: 17, fontWeight: '600' },
   label: { fontSize: 14, color: colors.muted, fontWeight: '500' },
   step: { fontSize: 36, lineHeight: 42, fontWeight: '700', letterSpacing: -1, color: colors.ink, marginTop: 8 },
   hint: { fontSize: 16, color: colors.muted, marginTop: 12 },

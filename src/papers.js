@@ -30,3 +30,9 @@ export function starsToNext(totalStars) {
   if (unlockedCount(totalStars) >= PAPERS.length) return null;
   return STARS_PER_UNLOCK - (totalStars % STARS_PER_UNLOCK);
 }
+
+// Stars from friends use their own paper, which can't be unlocked by studying.
+export const FRIEND_PAPER = { id: 'friend', name: 'Friend', color: '#C3B1E6', crease: '#FFFFFF' };
+
+// Each friend can be sent one star every 12 hours, so a star stays special.
+export const SEND_COOLDOWN_HOURS = 12;

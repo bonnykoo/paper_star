@@ -4,7 +4,7 @@ import Jar from '../components/Jar';
 import Star from '../components/Star';
 import { colors, NEGLECTED_DAYS } from '../theme';
 import { newId, jarFor, jarItems, isNeglected, formatDate, formatMinutes } from '../data';
-import { PAPERS, paperById, unlockedCount, starsToNext, STARS_PER_UNLOCK } from '../papers';
+import { FRIEND_PAPER, PAPERS, paperById, unlockedCount, starsToNext, STARS_PER_UNLOCK } from '../papers';
 
 // One jar per subject. Tap a jar to unfold its stars and reread what you did.
 export default function JarsPage({ state, update }) {
@@ -126,6 +126,29 @@ export default function JarsPage({ state, update }) {
             {NEGLECTED_DAYS}+ days.
           </Text>
         </View>
+      ) : null}
+
+      {state.gifts?.length ? (
+        <>
+          <Text style={styles.h2}>From friends</Text>
+          <Text style={styles.sub}>Stars your friends sent you, with their notes.</Text>
+          <View style={{ marginTop: 8 }}>
+            {state.gifts
+              .slice()
+              .sort((a, b) => b.at - a.at)
+              .map((g) => (
+                <View key={g.id} style={styles.note}>
+                  <Star size={22} paper={FRIEND_PAPER} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.noteMeta}>
+                      {g.from} · {formatDate(g.at)}
+                    </Text>
+                    <Text style={styles.noteText}>{g.note}</Text>
+                  </View>
+                </View>
+              ))}
+          </View>
+        </>
       ) : null}
 
       <Text style={styles.h2}>Papers</Text>
