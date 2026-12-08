@@ -1,0 +1,224 @@
+import { useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  ScrollView,
+  Animated,
+  Easing,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+} from 'react-native';
+import * as Haptics from 'expo-haptics';
+import Star from '../components/Star';
+import Jar from '../components/Jar';
+import { colors } from '../theme';
+import { formatMinutes } from '../data';
+
+// The session is already saved. Here the student writes one line, and it folds
+// into a paper star in that subject's jar. Both questions are optional.
+export default function FoldScreen({ session, subjects, jarCount, onFold, onAgain, onDone }) {
+  const [note, setNote] = useState('');
+  const [next, setNext] = useState('');
+  const [subjectId, setSubjectId] = useState(session.subjectId);
+  const [keepStep, setKeepStep] = useState(false);
+  const [folded, setFolded] = useState(false);
+
+  const shrink = useRef(new Animated.Value(0)).current; // 0 = note strip, 1 = star
+  const drop = useRef(new Animated.Value(0)).current;
+
+  const subject = subjects.find((s) => s.id === subjectId);
+  const suggestions = [session.stepText, 'Reviewed my notes', 'Practice problems'].filter(Boolean);
+
+  const fold = () => {
+    const finalNote = note.trim() || session.stepText || `Studied ${subject?.name || ''}`.trim();
+    onFold({ note: finalNote, nextStep: next.trim(), subjectId, keepStep });
+    setNote(finalNote);
+    setFolded(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    Animated.sequence([
+      Animated.timing(shrink, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.cubic), useNativeDriver: false }),
+      Animated.timing(drop, { toValue: 1, duration: 500, easing: Easing.in(Easing.quad), useNativeDriver: false }),
+    ]).start();
+  };
+
+  if (folded) {
+    const stripOpacity = shrink.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 0.4, 0] });
+    const stripScale = shrink.interpolate({ inputRange: [0, 1], outputRange: [1, 0.15] });
+    const stripRotate = shrink.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-25deg'] });
+    const starScale = shrink.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0.4, 1] });
+    const starY = drop.interpolate({ inputRange: [0, 1], outputRange: [0, 150] });
+    const starFade = drop.interpolate({ inputRange: [0, 0.9, 1], outputRange: [1, 1, 0] });
+    const jarIn = drop.interpolate({ inputRange: [0, 1], outputRange: [0.25, 1] });
+
+    return (
+      <View style={styles.wrap}>
+        <Text style={styles.h1}>Folded into your {subject?.name || 'General'} jar</Text>
+        <Text style={styles.sub}>
+          {formatMinutes(session.minutes)} · You can unfold it any time from Jars.
+        </Text>
+
+        <View style={styles.stage}>
+          <Animated.View
+            style={[styles.strip, { opacity: stripOpacity, transform: [{ scale: stripScale }, { rotate: stripRotate }] }]}
+          >
+            <Text style={styles.stripText} numberOfLines={2}>
+              {note}
+            </Text>
+          </Animated.View>
+          <Animated.View
+            style={{ position: 'absolute', top: 30, opacity: starFade, transform: [{ translateY: starY }, { scale: starScale }] }}
+          >
+            <Star size={56} fold="#fff" />
+          </Animated.View>
+          <Animated.View style={{ position: 'absolute', bottom: 0, opacity: jarIn }}>
+            <Jar items={Array.from({ length: jarCount }, (_, i) => ({ fresh: i === jarCount - 1 }))} width={130} />
+          </Animated.View>
+        </View>
+
+        {next.trim() || session.stepText ? (
+          <View style={styles.nextCard}>
+            <Text style={styles.nextLabel}>Next time, Start will show</Text>
+            <Text style={styles.nextText}>{next.trim() || (keepStep ? session.stepText : 'your next planned step')}</Text>
+          </View>
+        ) : null}
+
+        <View style={{ gap: 6 }}>
+          <Pressable accessibilityRole="button" onPress={onAgain} style={styles.primary}>
+            <Text style={styles.primaryText}>Start another</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={onDone} style={styles.ghost}>
+            <Text style={styles.ghostText}>Done</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+        <Text style={styles.saved}>Saved · {formatMinutes(session.minutes)}</Text>
+        <Text style={styles.h1}>What did you get done?</Text>
+        <TextInput
+          value={note}
+          onChangeText={setNote}
+          placeholder="Did problems 1–6"
+          placeholderTextColor="#8A8A8A"
+          style={styles.input}
+          accessibilityLabel="What did you get done"
+        />
+        <View style={styles.chips}>
+          {suggestions.map((s) => (
+            <Pressable key={s} accessibilityRole="button" onPress={() => setNote(s)} style={[styles.chip, note === s && styles.chipOn]}>
+              <Text style={[styles.chipText, note === s && { color: '#fff' }]} numberOfLines={1}>
+                {s}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <Text style={styles.h2}>Which jar?</Text>
+        <View style={styles.chips}>
+          {subjects.map((s) => (
+            <Pressable
+              key={s.id}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: subjectId === s.id }}
+              onPress={() => setSubjectId(s.id)}
+              style={[styles.chip, subjectId === s.id && styles.chipOn]}
+            >
+              <Text style={[styles.chipText, subjectId === s.id && { color: '#fff' }]}>{s.name}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <Text style={styles.h2}>What's your next step?</Text>
+        <Text style={styles.help}>Start will show this next time, so you won't have to decide.</Text>
+        <TextInput
+          value={next}
+          onChangeText={(t) => {
+            setNext(t);
+            if (t) setKeepStep(false);
+          }}
+          placeholder="Problems 7–10"
+          placeholderTextColor="#8A8A8A"
+          style={styles.input}
+          accessibilityLabel="Next step"
+        />
+        {session.stepText ? (
+          <View style={styles.chips}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setKeepStep(!keepStep);
+                setNext('');
+              }}
+              style={[styles.chip, keepStep && styles.chipOn]}
+            >
+              <Text style={[styles.chipText, keepStep && { color: '#fff' }]}>Not finished, keep this step</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        <Pressable accessibilityRole="button" onPress={fold} style={[styles.primary, { marginTop: 28 }]}>
+          <Star size={20} fill="#fff" />
+          <Text style={styles.primaryText}>Fold my star</Text>
+        </Pressable>
+        <Text style={styles.help}>Leave anything blank and it still folds.</Text>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flex: 1, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 24, backgroundColor: colors.paper },
+  form: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 },
+  saved: { fontSize: 13, color: colors.muted, fontWeight: '500' },
+  h1: { fontSize: 28, fontWeight: '700', letterSpacing: -0.6, color: colors.ink, marginTop: 6 },
+  h2: { fontSize: 17, fontWeight: '600', color: colors.ink, marginTop: 26 },
+  sub: { fontSize: 15, color: colors.muted, marginTop: 6 },
+  help: { fontSize: 13, color: colors.muted, marginTop: 6 },
+  input: {
+    height: 50,
+    borderWidth: 1,
+    borderColor: '#D6D6D4',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    fontSize: 16,
+    color: colors.ink,
+    marginTop: 12,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
+  chip: { paddingHorizontal: 14, minHeight: 38, borderRadius: 19, borderWidth: 1, borderColor: '#CFCFCD', justifyContent: 'center', maxWidth: '100%' },
+  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { fontSize: 14, fontWeight: '500', color: colors.ink },
+  primary: {
+    height: 58,
+    borderRadius: 16,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 10,
+  },
+  primaryText: { color: '#fff', fontSize: 18, fontWeight: '600' },
+  ghost: { height: 48, alignItems: 'center', justifyContent: 'center' },
+  ghostText: { fontSize: 16, fontWeight: '500', color: colors.ink },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 30, minHeight: 300 },
+  strip: {
+    backgroundColor: colors.soft,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 4,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    maxWidth: 300,
+  },
+  stripText: { fontSize: 16, color: colors.ink, fontWeight: '500' },
+  nextCard: { backgroundColor: colors.soft, borderRadius: 12, padding: 14, marginBottom: 14 },
+  nextLabel: { fontSize: 12, color: colors.muted, fontWeight: '500' },
+  nextText: { fontSize: 15, fontWeight: '500', color: colors.ink, marginTop: 3 },
+});

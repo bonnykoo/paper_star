@@ -1,10 +1,9 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import Jar from '../components/Jar';
 import Star from '../components/Star';
-import { colors, JAR_CAPACITY } from '../theme';
+import { colors } from '../theme';
 
-// The home screen: one Start button and nothing else to decide (Hick's Law, n = 1).
-export default function StartPage({ jar, jarNumber, nextTask, onStart }) {
+// Home: one concrete next step and one button. Starting means "just 5 minutes".
+export default function StartPage({ step, subject, friendStudying, onStart }) {
   return (
     <View style={styles.wrap}>
       <View style={styles.brand}>
@@ -13,23 +12,20 @@ export default function StartPage({ jar, jarNumber, nextTask, onStart }) {
       </View>
 
       <View style={styles.center}>
-        <Jar items={jar.items} width={180} />
-        <Text style={styles.jarTitle}>Jar {jarNumber}</Text>
-        <Text style={styles.jarSub}>
-          {jar.units} of {JAR_CAPACITY} stars
-        </Text>
-      </View>
-
-      <View style={styles.next}>
-        <Text style={styles.nextLabel}>Up next, from your planner</Text>
-        <Text style={styles.nextTask} numberOfLines={1}>
-          {nextTask ? nextTask.name : 'Free study'}
-        </Text>
+        <Text style={styles.label}>{step ? `Up next · ${subject}` : 'Up next'}</Text>
+        <Text style={styles.step}>{step ? step.text : 'Free study'}</Text>
+        <Text style={styles.hint}>Just 5 minutes. You can stop after.</Text>
+        {friendStudying ? (
+          <View style={styles.friend}>
+            <View style={styles.liveDot} />
+            <Text style={styles.friendText}>{friendStudying} is studying now</Text>
+          </View>
+        ) : null}
       </View>
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Start a 25 minute session"
+        accessibilityLabel="Start 5 minutes"
         onPress={onStart}
         style={({ pressed }) => [styles.start, pressed && { opacity: 0.85 }]}
       >
@@ -44,12 +40,13 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, paddingHorizontal: 24, paddingTop: 16 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   brandText: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  jarTitle: { fontSize: 17, fontWeight: '600', marginTop: 18, color: colors.ink },
-  jarSub: { fontSize: 14, color: colors.muted, marginTop: 3 },
-  next: { backgroundColor: colors.soft, borderRadius: 12, paddingVertical: 13, paddingHorizontal: 15, marginBottom: 14 },
-  nextLabel: { fontSize: 12, color: colors.muted, fontWeight: '500' },
-  nextTask: { fontSize: 15, fontWeight: '500', marginTop: 3, color: colors.ink },
+  center: { flex: 1, justifyContent: 'center' },
+  label: { fontSize: 14, color: colors.muted, fontWeight: '500' },
+  step: { fontSize: 36, lineHeight: 42, fontWeight: '700', letterSpacing: -1, color: colors.ink, marginTop: 8 },
+  hint: { fontSize: 16, color: colors.muted, marginTop: 12 },
+  friend: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 28 },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ink },
+  friendText: { fontSize: 14, color: colors.ink },
   start: {
     height: 68,
     borderRadius: 18,
@@ -58,6 +55,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
+    marginBottom: 8,
   },
   startText: { color: '#fff', fontSize: 21, fontWeight: '600' },
 });

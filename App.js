@@ -5,38 +5,30 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import Star from './src/components/Star';
 import StartPage from './src/screens/StartPage';
-import PlannerPage from './src/screens/PlannerPage';
-import ShelfPage from './src/screens/ShelfPage';
-import FriendsPage from './src/screens/FriendsPage';
+import PlanPage from './src/screens/PlanPage';
+import JarsPage from './src/screens/JarsPage';
+import FriendsPage, { FRIENDS } from './src/screens/FriendsPage';
 import FocusScreen, { elapsedMinutes } from './src/screens/FocusScreen';
-import DrawStarScreen from './src/screens/DrawStarScreen';
-import RewardScreen from './src/screens/RewardScreen';
-import { colors, MINUTES_PER_STAR } from './src/theme';
-import {
-  initialState,
-  loadState,
-  saveState,
-  buildJars,
-  sessionItems,
-  minutesOn,
-  newId,
-} from './src/data';
+import FoldScreen from './src/screens/FoldScreen';
+import { colors } from './src/theme';
+import { loadState, saveState, freshState, newId, subjectName, jarFor } from './src/data';
 
-const PAGES = ['Planner', 'Start', 'Shelf', 'Friends'];
+const PAGES = ['Next steps', 'Start', 'Jars', 'Study together'];
 const START_PAGE = 1;
 
 export default function App() {
   const [state, setState] = useState(null);
-  const [mode, setMode] = useState('home'); // home | focus | draw | reward
-  const [lastSession, setLastSession] = useState(null);
+  const [mode, setMode] = useState('home'); // home | focus | fold
+  const [last, setLast] = useState(null); // the session being folded
   const [page, setPage] = useState(START_PAGE);
   const [width, setWidth] = useState(0);
+  const [height, setHeight] = useState(0);
   const pager = useRef(null);
 
-  // Load saved data. If a session was running when the app closed, resume it.
+  // Load saved data. A session that was running when the app closed resumes.
   useEffect(() => {
     loadState().then((s) => {
-      setState(s);
+      setState({ showMe: true, ...s });
       if (s.active) setMode('focus');
     });
   }, []);
@@ -61,57 +53,64 @@ export default function App() {
     );
   }
 
-  const jars = buildJars(state.sessions);
-  const currentJar = jars[jars.length - 1];
-  const nextTask = state.tasks.find((t) => !t.done) || null;
-  const todayMinutes = minutesOn(state.sessions, Date.now());
+  const step = state.steps[0] || null;
 
-  const start = () => {
+  const start = (withFriend = null) => {
+    const subjectId = step?.subjectId || state.subjects[0]?.id || null;
     update((s) => ({
       ...s,
       active: {
         startedAt: Date.now(),
-        taskId: nextTask?.id || null,
-        taskName: nextTask?.name || null,
+        subjectId,
+        subjectName: subjectName(s, subjectId),
+        stepId: step?.id || null,
+        stepText: step?.text || null,
+        withFriend,
+        keepGoing: false,
         demoSpeed: s.demoSpeed,
       },
     }));
     setMode('focus');
   };
 
-  // Logging happens here automatically, before any further step (Section 5.3).
+  // The session is saved here, before the note (automatic tracking).
   const endSession = (minutesRaw) => {
-    const active = state.active;
-    if (!active) return;
-    const minutes = Math.round((minutesRaw ?? elapsedMinutes(active)) * 10) / 10;
-    const stars = Math.floor(minutes / MINUTES_PER_STAR);
+    const a = state.active;
+    if (!a) return;
+    const minutes = Math.round((minutesRaw ?? elapsedMinutes(a)) * 10) / 10;
     const session = {
       id: newId(),
-      taskId: active.taskId,
-      taskName: active.taskName,
-      startedAt: active.startedAt,
+      subjectId: a.subjectId,
+      startedAt: a.startedAt,
       minutes,
-      stars,
+      note: a.stepText || 'Studied',
     };
     update((s) => ({ ...s, active: null, sessions: [...s.sessions, session] }));
-    setLastSession({ ...session, freshItems: sessionItems(stars).length });
-    setMode(session.taskId ? 'draw' : 'reward');
+    setLast({ ...session, stepId: a.stepId, stepText: a.stepText });
+    setMode('fold');
   };
 
-  const checkOffTask = () => {
-    update((s) => ({
-      ...s,
-      tasks: s.tasks.map((t) => (t.id === lastSession.taskId ? { ...t, done: true } : t)),
-    }));
-    setMode('reward');
+  const fold = ({ note, nextStep, subjectId, keepStep }) => {
+    update((s) => {
+      let steps = s.steps;
+      if (last.stepId && !keepStep) steps = steps.filter((x) => x.id !== last.stepId);
+      if (nextStep) steps = [{ id: newId(), subjectId, text: nextStep }, ...steps];
+      return {
+        ...s,
+        steps,
+        sessions: s.sessions.map((x) => (x.id === last.id ? { ...x, note, subjectId } : x)),
+      };
+    });
+    setLast((l) => ({ ...l, subjectId, note }));
   };
 
-  const reset = () => {
-    update(() => initialState);
-    goToPage(START_PAGE);
+  const goHome = () => {
+    setMode('home');
+    setPage(START_PAGE);
   };
 
-  const dark = mode === 'focus' || mode === 'draw';
+  const dark = mode === 'focus';
+  const friendStudying = FRIENDS.find((f) => f.studying)?.name;
 
   return (
     <SafeAreaProvider>
@@ -121,36 +120,28 @@ export default function App() {
         {mode === 'focus' && state.active ? (
           <FocusScreen
             active={state.active}
-            jarItems={currentJar.items}
-            onEnd={(minutes) => endSession(minutes)}
+            onKeepGoing={() => update((s) => ({ ...s, active: { ...s.active, keepGoing: true } }))}
+            onEnd={endSession}
           />
         ) : null}
 
-        {mode === 'draw' && lastSession ? (
-          <DrawStarScreen
-            taskName={lastSession.taskName}
-            onFinished={checkOffTask}
-            onSkip={() => setMode('reward')}
-          />
-        ) : null}
-
-        {mode === 'reward' && lastSession ? (
-          <RewardScreen
-            session={lastSession}
-            jar={currentJar.items.length ? currentJar : jars[Math.max(0, jars.length - 2)]}
-            jarNumber={currentJar.items.length ? jars.length : Math.max(1, jars.length - 1)}
-            todayMinutes={todayMinutes}
-            goalMinutes={state.dailyGoalMinutes}
-            onAgain={start}
-            onDone={() => {
-              setMode('home');
-              setPage(START_PAGE);
-            }}
+        {mode === 'fold' && last ? (
+          <FoldScreen
+            key={last.id}
+            session={last}
+            subjects={state.subjects}
+            jarCount={jarFor(state, last.subjectId).length}
+            onFold={fold}
+            onAgain={() => start()}
+            onDone={goHome}
           />
         ) : null}
 
         {mode === 'home' ? (
-          <View style={styles.fill} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+          <View style={styles.fill} onLayout={(e) => {
+            setWidth(e.nativeEvent.layout.width);
+            setHeight(e.nativeEvent.layout.height - 52);
+          }}>
             {width > 0 ? (
               <ScrollView
                 ref={pager}
@@ -161,23 +152,31 @@ export default function App() {
                 onLayout={() => pager.current?.scrollTo({ x: page * width, animated: false })}
                 onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
                 style={styles.fill}
+                contentContainerStyle={{ flexGrow: 1 }}
               >
-                <View style={{ width }}>
-                  <PlannerPage state={state} todayMinutes={todayMinutes} update={update} onReset={reset} />
-                </View>
-                <View style={{ width }}>
-                  <StartPage
-                    jar={currentJar}
-                    jarNumber={jars.length}
-                    nextTask={nextTask}
-                    onStart={start}
+                <View style={{ width, height }}>
+                  <PlanPage
+                    state={state}
+                    update={update}
+                    onReset={() => {
+                      update(() => ({ showMe: true, ...freshState() }));
+                      goToPage(START_PAGE);
+                    }}
                   />
                 </View>
-                <View style={{ width }}>
-                  <ShelfPage sessions={state.sessions} jars={jars} />
+                <View style={{ width, height }}>
+                  <StartPage
+                    step={step}
+                    subject={step ? subjectName(state, step.subjectId) : null}
+                    friendStudying={friendStudying}
+                    onStart={() => start()}
+                  />
                 </View>
-                <View style={{ width }}>
-                  <FriendsPage shareJar={state.shareJar} update={update} />
+                <View style={{ width, height }}>
+                  <JarsPage state={state} />
+                </View>
+                <View style={{ width, height }}>
+                  <FriendsPage showMe={state.showMe} update={update} onJoin={(name) => start(name)} />
                 </View>
               </ScrollView>
             ) : null}

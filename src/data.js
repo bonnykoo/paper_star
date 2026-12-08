@@ -1,26 +1,48 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { JAR_CAPACITY, STARS_PER_BIG_STAR } from './theme';
+import { NEGLECTED_DAYS } from './theme';
 
-const KEY = 'paper-star-state-v1';
+const KEY = 'paper-star-state-v2';
 
-export const initialState = {
-  tasks: [
-    { id: 't1', name: 'Algorithms: Chapter 4 review', done: false },
-    { id: 't2', name: 'HCI: Final report', done: false },
-  ],
-  // { id, taskId, taskName, startedAt, minutes, stars }
-  sessions: [],
-  dailyGoalMinutes: 120,
-  demoSpeed: false, // when true, one real second counts as one minute
-  shareJar: true,
-};
+export function newId() {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+
+// Sample data so the demo has something to reread on first launch.
+function sampleState() {
+  const now = Date.now();
+  return {
+    subjects: [
+      { id: 'math', name: 'Math' },
+      { id: 'eng', name: 'English' },
+      { id: 'hci', name: 'HCI' },
+    ],
+    // Concrete next steps. The first one is what Start shows.
+    steps: [
+      { id: 's1', subjectId: 'math', text: 'Problems 7–10, quadratics' },
+      { id: 's2', subjectId: 'hci', text: 'Draft the personas section' },
+    ],
+    // One session = one folded star. note = what was done.
+    sessions: [
+      { id: 'x1', subjectId: 'math', startedAt: now - 9 * DAY, minutes: 25, note: 'Read chapter 2, factoring' },
+      { id: 'x2', subjectId: 'eng', startedAt: now - 8 * DAY, minutes: 12, note: 'Vocab list 3' },
+      { id: 'x3', subjectId: 'hci', startedAt: now - 3 * DAY, minutes: 25, note: 'Interview notes cleaned up' },
+      { id: 'x4', subjectId: 'math', startedAt: now - 1 * DAY, minutes: 25, note: 'Did problems 1–6, quadratics' },
+    ],
+    active: null,
+    demoSpeed: false,
+  };
+}
+
+export const initialState = sampleState();
 
 export async function loadState() {
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    return raw ? { ...initialState, ...JSON.parse(raw) } : initialState;
+    return raw ? { ...sampleState(), ...JSON.parse(raw) } : sampleState();
   } catch (e) {
-    return initialState;
+    return sampleState();
   }
 }
 
@@ -28,64 +50,35 @@ export async function saveState(state) {
   try {
     await AsyncStorage.setItem(KEY, JSON.stringify(state));
   } catch (e) {
-    // Storage is best-effort; the app keeps working in memory.
+    // Best-effort: the app keeps working in memory.
   }
 }
 
-export function newId() {
-  return Math.random().toString(36).slice(2, 10);
+export function freshState() {
+  return sampleState();
 }
 
-// Turns one session's small stars into jar items: every 5 merge into a big star.
-export function sessionItems(stars) {
-  const items = [];
-  const big = Math.floor(stars / STARS_PER_BIG_STAR);
-  for (let i = 0; i < big; i++) items.push({ big: true });
-  for (let i = 0; i < stars % STARS_PER_BIG_STAR; i++) items.push({ big: false });
-  return items;
+export function subjectName(state, id) {
+  return state.subjects.find((s) => s.id === id)?.name || 'General';
 }
 
-// Splits every star ever earned into jars of JAR_CAPACITY units.
-export function buildJars(sessions) {
-  const jars = [{ items: [], units: 0, filledAt: null }];
-  sessions.forEach((s) => {
-    sessionItems(s.stars).forEach((item) => {
-      let jar = jars[jars.length - 1];
-      jar.items.push(item);
-      jar.units += item.big ? STARS_PER_BIG_STAR : 1;
-      if (jar.units >= JAR_CAPACITY) {
-        jar.filledAt = s.startedAt;
-        jars.push({ items: [], units: 0, filledAt: null });
-      }
-    });
-  });
-  return jars; // last jar is the one still filling
+export function jarFor(state, subjectId) {
+  return state.sessions.filter((s) => s.subjectId === subjectId);
 }
 
-export function totalStars(sessions) {
-  return sessions.reduce((n, s) => n + s.stars, 0);
+// A subject whose jar hasn't had a star for a week is quietly pointed out.
+export function isNeglected(state, subjectId, now = Date.now()) {
+  const stars = jarFor(state, subjectId);
+  if (!stars.length) return true;
+  const last = Math.max(...stars.map((s) => s.startedAt));
+  return now - last > NEGLECTED_DAYS * DAY;
 }
 
-export function isSameDay(a, b) {
-  const x = new Date(a);
-  const y = new Date(b);
-  return (
-    x.getFullYear() === y.getFullYear() &&
-    x.getMonth() === y.getMonth() &&
-    x.getDate() === y.getDate()
-  );
-}
-
-export function minutesOn(sessions, day) {
-  return sessions
-    .filter((s) => isSameDay(s.startedAt, day))
-    .reduce((n, s) => n + s.minutes, 0);
+export function formatDate(t) {
+  return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
 export function formatMinutes(m) {
-  const h = Math.floor(m / 60);
-  const r = Math.round(m % 60);
-  if (h && r) return `${h} h ${r} min`;
-  if (h) return `${h} h`;
-  return `${r} min`;
+  const r = Math.max(1, Math.round(m));
+  return r >= 60 ? `${Math.floor(r / 60)} h ${r % 60} min` : `${r} min`;
 }
