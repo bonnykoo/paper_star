@@ -11,7 +11,7 @@ import FriendsPage, { FRIENDS } from './src/screens/FriendsPage';
 import FocusScreen, { elapsedMinutes } from './src/screens/FocusScreen';
 import FoldScreen from './src/screens/FoldScreen';
 import { colors } from './src/theme';
-import { loadState, saveState, freshState, newId, subjectName, jarFor } from './src/data';
+import { loadState, saveState, freshState, newId, subjectName, jarItems } from './src/data';
 
 const PAGES = ['Next steps', 'Start', 'Jars', 'Study together'];
 const START_PAGE = 1;
@@ -90,7 +90,7 @@ export default function App() {
     setMode('fold');
   };
 
-  const fold = ({ note, nextStep, subjectId, keepStep }) => {
+  const fold = ({ note, nextStep, subjectId, keepStep, paperId }) => {
     update((s) => {
       let steps = s.steps;
       if (last.stepId && !keepStep) steps = steps.filter((x) => x.id !== last.stepId);
@@ -98,10 +98,11 @@ export default function App() {
       return {
         ...s,
         steps,
-        sessions: s.sessions.map((x) => (x.id === last.id ? { ...x, note, subjectId } : x)),
+        paper: paperId,
+        sessions: s.sessions.map((x) => (x.id === last.id ? { ...x, note, subjectId, paperId } : x)),
       };
     });
-    setLast((l) => ({ ...l, subjectId, note }));
+    setLast((l) => ({ ...l, subjectId, note, paperId }));
   };
 
   const goHome = () => {
@@ -130,7 +131,9 @@ export default function App() {
             key={last.id}
             session={last}
             subjects={state.subjects}
-            jarCount={jarFor(state, last.subjectId).length}
+            jarItems={jarItems(state, last.subjectId)}
+            totalStars={state.sessions.length}
+            lastPaper={state.paper}
             upNext={state.steps[0]?.text}
             onFold={fold}
             onAgain={() => start()}

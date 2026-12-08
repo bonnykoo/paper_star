@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NEGLECTED_DAYS } from './theme';
+import { paperById } from './papers';
 
-const KEY = 'paper-star-state-v2';
+const KEY = 'paper-star-state-v3';
 
 export function newId() {
   return Math.random().toString(36).slice(2, 10);
@@ -24,12 +25,19 @@ function sampleState() {
       { id: 's2', subjectId: 'hci', text: 'Draft the personas section' },
     ],
     // One session = one folded star. note = what was done.
+    // 9 sample stars, so the first demo session unlocks a new paper.
     sessions: [
-      { id: 'x1', subjectId: 'math', startedAt: now - 9 * DAY, minutes: 25, note: 'Read chapter 2, factoring' },
-      { id: 'x2', subjectId: 'eng', startedAt: now - 8 * DAY, minutes: 12, note: 'Vocab list 3' },
-      { id: 'x3', subjectId: 'hci', startedAt: now - 3 * DAY, minutes: 25, note: 'Interview notes cleaned up' },
-      { id: 'x4', subjectId: 'math', startedAt: now - 1 * DAY, minutes: 25, note: 'Did problems 1–6, quadratics' },
+      { id: 'x1', subjectId: 'math', startedAt: now - 14 * DAY, minutes: 25, note: 'Read chapter 1, linear equations' },
+      { id: 'x2', subjectId: 'hci', startedAt: now - 12 * DAY, minutes: 18, note: 'Wrote interview questions' },
+      { id: 'x3', subjectId: 'math', startedAt: now - 11 * DAY, minutes: 25, note: 'Read chapter 2, factoring' },
+      { id: 'x4', subjectId: 'eng', startedAt: now - 9 * DAY, minutes: 12, note: 'Vocab list 3' },
+      { id: 'x5', subjectId: 'hci', startedAt: now - 6 * DAY, minutes: 25, note: 'Ran interview with JG' },
+      { id: 'x6', subjectId: 'math', startedAt: now - 5 * DAY, minutes: 25, note: 'Factoring practice set' },
+      { id: 'x7', subjectId: 'hci', startedAt: now - 3 * DAY, minutes: 25, note: 'Interview notes cleaned up' },
+      { id: 'x8', subjectId: 'math', startedAt: now - 2 * DAY, minutes: 9, note: 'Reviewed mistakes from set' },
+      { id: 'x9', subjectId: 'math', startedAt: now - 1 * DAY, minutes: 25, note: 'Did problems 1–6, quadratics' },
     ],
+    paper: 'ink',
     active: null,
     demoSpeed: false,
   };
@@ -72,6 +80,11 @@ export function isNeglected(state, subjectId, now = Date.now()) {
   if (!stars.length) return true;
   const last = Math.max(...stars.map((s) => s.startedAt));
   return now - last > NEGLECTED_DAYS * DAY;
+}
+
+// Jar items for a subject, each star in the paper it was folded with.
+export function jarItems(state, subjectId) {
+  return jarFor(state, subjectId).map((s) => ({ paper: paperById(s.paperId) }));
 }
 
 export function formatDate(t) {

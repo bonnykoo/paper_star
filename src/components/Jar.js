@@ -28,6 +28,7 @@ export default function Jar({ items = [], width = 180, dark = false }) {
       top: rowBottom - size,
       rotate: ((i * 47) % 60) - 30,
       fresh: item.fresh,
+      paper: item.paper,
     });
     x += size * 0.92;
     rowHeight = Math.max(rowHeight, size);
@@ -62,6 +63,7 @@ export default function Jar({ items = [], width = 180, dark = false }) {
             key={i}
             size={p.size}
             rotate={p.rotate}
+            paper={p.paper}
             fill={p.fresh ? (dark ? '#111111' : '#FFFFFF') : ink}
             stroke={ink}
             fold={p.fresh ? ink : fold}

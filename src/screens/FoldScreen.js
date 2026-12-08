@@ -15,19 +15,25 @@ import * as Haptics from 'expo-haptics';
 import Star from '../components/Star';
 import Jar from '../components/Jar';
 import DrawPad from '../components/DrawPad';
+import { PAPERS, paperById, unlockedPapers, unlockedCount, starsToNext } from '../papers';
 import { colors } from '../theme';
 import { formatMinutes } from '../data';
 
 // The session is already saved. The student writes one optional line, then draws
 // a star to check off the step, like ticking a box. The note folds into the jar
 // either way; "Not finished yet" keeps the step on the list.
-export default function FoldScreen({ session, subjects, jarCount, upNext, onFold, onAgain, onDone }) {
+export default function FoldScreen({ session, subjects, jarItems, totalStars, lastPaper, upNext, onFold, onAgain, onDone }) {
   const [note, setNote] = useState('');
   const [next, setNext] = useState('');
   const [subjectId, setSubjectId] = useState(session.subjectId);
   const [keepStep, setKeepStep] = useState(false);
   const [folded, setFolded] = useState(false);
   const [drawing, setDrawing] = useState(false);
+  const available = unlockedPapers(totalStars);
+  const [paperId, setPaperId] = useState(available.some((p) => p.id === lastPaper) ? lastPaper : available[0].id);
+  // This session's star may have reached a new 10-star milestone.
+  const newPaper = unlockedCount(totalStars) > unlockedCount(totalStars - 1) ? PAPERS[unlockedCount(totalStars) - 1] : null;
+  const toNext = starsToNext(totalStars);
 
   const shrink = useRef(new Animated.Value(0)).current; // 0 = note strip, 1 = star
   const drop = useRef(new Animated.Value(0)).current;
@@ -38,7 +44,7 @@ export default function FoldScreen({ session, subjects, jarCount, upNext, onFold
   const fold = (keep) => {
     setKeepStep(keep);
     const finalNote = note.trim() || session.stepText || `Studied ${subject?.name || ''}`.trim();
-    onFold({ note: finalNote, nextStep: next.trim(), subjectId, keepStep: keep });
+    onFold({ note: finalNote, nextStep: next.trim(), subjectId, keepStep: keep, paperId });
     setNote(finalNote);
     setFolded(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
@@ -75,10 +81,10 @@ export default function FoldScreen({ session, subjects, jarCount, upNext, onFold
           <Animated.View
             style={{ position: 'absolute', top: 30, opacity: starFade, transform: [{ translateY: starY }, { scale: starScale }] }}
           >
-            <Star size={56} fold="#fff" />
+            <Star size={56} paper={paperById(paperId)} />
           </Animated.View>
           <Animated.View style={{ position: 'absolute', bottom: 0, opacity: jarIn }}>
-            <Jar items={Array.from({ length: jarCount }, (_, i) => ({ fresh: i === jarCount - 1 }))} width={130} />
+            <Jar items={jarItems} width={130} />
           </Animated.View>
         </View>
 
@@ -132,6 +138,15 @@ export default function FoldScreen({ session, subjects, jarCount, upNext, onFold
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+        {newPaper ? (
+          <View style={styles.unlock}>
+            <Star size={34} paper={newPaper} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.unlockTitle}>New paper unlocked: {newPaper.name}</Text>
+              <Text style={styles.unlockText}>That was your {totalStars}th star. Try it below.</Text>
+            </View>
+          </View>
+        ) : null}
         <Text style={styles.saved}>Saved · {formatMinutes(session.minutes)}</Text>
         <Text style={styles.h1}>What did you get done?</Text>
         <TextInput
@@ -163,6 +178,26 @@ export default function FoldScreen({ session, subjects, jarCount, upNext, onFold
               style={[styles.chip, subjectId === s.id && styles.chipOn]}
             >
               <Text style={[styles.chipText, subjectId === s.id && { color: '#fff' }]}>{s.name}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <Text style={styles.h2}>Paper</Text>
+        <Text style={styles.help}>
+          {toNext ? `${toNext} more ${toNext === 1 ? 'star' : 'stars'} to unlock the next paper.` : 'Every paper unlocked.'}
+        </Text>
+        <View style={styles.papers}>
+          {available.map((p) => (
+            <Pressable
+              key={p.id}
+              accessibilityRole="radio"
+              accessibilityLabel={`${p.name} paper`}
+              accessibilityState={{ selected: paperId === p.id }}
+              onPress={() => setPaperId(p.id)}
+              style={[styles.paper, paperId === p.id && styles.paperOn]}
+            >
+              <Star size={30} paper={p} />
+              <Text style={styles.paperName}>{p.name}</Text>
             </Pressable>
           ))}
         </View>
@@ -237,6 +272,13 @@ const styles = StyleSheet.create({
     maxWidth: 300,
   },
   stripText: { fontSize: 16, color: colors.ink, fontWeight: '500' },
+  unlock: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.soft, borderRadius: 14, padding: 14, marginBottom: 18 },
+  unlockTitle: { fontSize: 16, fontWeight: '600', color: colors.ink },
+  unlockText: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  papers: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
+  paper: { width: 64, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: colors.line, alignItems: 'center' },
+  paperOn: { borderColor: colors.ink, borderWidth: 2 },
+  paperName: { fontSize: 12, color: colors.ink, marginTop: 4 },
   padWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   outline: { height: 56, borderRadius: 16, borderWidth: 1.5, borderColor: '#CFCFCD', alignItems: 'center', justifyContent: 'center' },
   outlineText: { fontSize: 16, fontWeight: '500', color: colors.ink },

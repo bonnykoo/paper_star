@@ -13,6 +13,7 @@ Paper Star helps students get past the hardest first minutes of studying by shri
 | **Automatic tracking** | Time is counted from the start time, so it keeps counting if the phone locks or the app closes. The session is saved before any question is asked. |
 | **Note-stars** | Each session folds into one paper star holding a one-line note: "What did you get done?" Suggestions make it one tap, and it can be left blank. |
 | **Draw a star to check it off** | After the note, the student traces a star through five points to check off the step, like ticking a box on a to-do list. "Not finished yet" keeps the step on the list; the note folds into the jar either way. Free-study sessions skip this. |
+| **Star papers** | Every 10 stars unlocks a new paper: colours (Sky, Blush, Kraft, Gold) and patterns (Dotted, Striped, Grid). Pick one when folding; your last choice is remembered. Unlocks are never spent or lost. The sample data starts at 9 stars, so the first demo session unlocks one. |
 | **Next step** | "What's your next step?" becomes what Start shows next time, so the decision is made at the end of a session, not at the anxious start. |
 | **Subject jars** | Each subject has a jar. Tap a jar to unfold its stars and reread every note with its date. Jars quiet for 7+ days are pointed out. |
 | **Next steps list** | Add, reorder ("Do next") and remove steps; add subjects. |
@@ -51,6 +52,7 @@ src/theme.js                  Colours and session rules (5-minute start, 25-minu
 src/data.js                   Saving, sample data, jars
 src/components/Star.js        Folded paper star
 src/components/Jar.js         Jar filled with stars
+src/papers.js                 Star papers and the 10-star unlocks
 src/screens/StartPage.js      Home: the next step and one Start button
 src/screens/FocusScreen.js    5-minute start, keep-going prompt, timer
 src/components/DrawPad.js     Trace a star to check off a step
