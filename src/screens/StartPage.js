@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   brandText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   center: { flex: 1, justifyContent: 'center' },
-  gift: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#C3B1E6', backgroundColor: '#F6F2FC' },
+  gift: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#E3B53F', backgroundColor: '#FBF4DF' },
   giftTitle: { fontSize: 15, fontWeight: '600', color: colors.ink },
   giftSub: { fontSize: 13, color: colors.muted, marginTop: 2 },
   giftOpen: { fontSize: 15, fontWeight: '600', color: colors.ink },

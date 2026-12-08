@@ -27,12 +27,13 @@ function Pattern({ kind, ink }) {
   return null;
 }
 
-// A folded paper star. Pass `paper` (from papers.js) for a coloured or patterned
-// star, or `fill`/`stroke`/`fold` for a plain one.
+// A solid paper star. Pass `paper` (from papers.js) for a coloured or patterned
+// star, or `fill`/`stroke` for a plain one. No fold lines or dark outline:
+// white-based papers keep a faint edge so they stay visible on white.
 export default function Star({ size = 24, paper, fill = '#111111', stroke, fold, rotate = 0, style }) {
   const color = paper ? paper.color : fill;
-  const outline = paper ? '#111111' : stroke || fill;
-  const crease = paper ? (paper.pattern ? null : paper.crease) : fold;
+  const outline = paper ? paper.edge || paper.color : stroke || fill;
+  const crease = null; // solid stars: no fold lines
   const clipId = paper?.pattern ? `starclip${++clipCounter}` : null;
 
   return (

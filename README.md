@@ -15,13 +15,13 @@ Paper Star helps students get past the hardest first minutes of studying by shri
 | **Automatic tracking** | Time is counted from the start time, so it keeps counting if the phone locks or the app closes. The session is saved before any question is asked. |
 | **Note-stars** | Each session folds into one paper star holding a one-line note: "What did you get done?" Suggestions make it one tap, and **Skip for now** skips both questions. |
 | **Draw your star** | Each star is folded by tracing it through five points with a finger, or with **Skip drawing** for anyone who can't or doesn't want to draw. For a task session, the student first picks "Finished, check it off" or "Not finished, keep it". |
-| **Star papers** | Every 10 stars unlocks a new paper: colours (Sky, Blush, Kraft, Gold) and patterns (Dotted, Striped, Grid). Pick one when folding; your last choice is remembered. Unlocks are never spent or lost. The sample data starts at 9 stars, so the first demo session unlocks one. |
+| **Star papers** | Every 10 stars unlocks a new paper: colours (Sky, Blush, Kraft, Mint) and patterns (Dotted, Striped, Grid). Pick one when folding; your last choice is remembered. Unlocks are never spent or lost. The sample data starts at 9 stars, so the first demo session unlocks one. |
 | **Next task** | "What's your next task?" becomes what Start shows next time, so the decision is made at the end of a session, not at the anxious start. |
 | **Subject jars** | Each subject has a jar. Tap a jar to unfold its stars and reread every note with its date; tap a star to add or edit its note. Jars quiet for 7+ days are pointed out. Tap **+** to add a new jar. |
 | **Next tasks list** | Add, reorder ("Do next") and remove tasks. Each one should be small enough to start in 5 minutes. |
 | **Study together** | See who is studying now and join them. No hours, star counts or rankings are shown. |
 | **Tab bar** | A bottom tab bar with a line icon and label for each section (Next tasks, Start, Jars, Together). The current tab is filled black. Swiping between sections still works. |
-| **Send a star** | On Together, send a friend a lavender friend star with a short note (quick picks or up to 60 characters). Each friend can get one star from you every 12 hours. |
+| **Send a star** | On Together, send a friend a gold friend star with a short note (quick picks or up to 60 characters). Each friend can get one star from you every 12 hours. |
 | **Receiving a star** | A card on Start says who sent you a star; tap it to unfold the note, then keep it on the **From friends** shelf in Jars. Friend stars don't count toward unlocking papers. The sample data includes one waiting star from Hana. |
 | **Demo speed** | In Next tasks → Settings, one second counts as one minute. |
 
