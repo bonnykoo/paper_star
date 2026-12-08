@@ -17,7 +17,7 @@ Paper Star helps students get past the hardest first minutes of studying by shri
 | **Draw every star** | Every star is folded by tracing it through five points with a finger. For a task session, the student first picks "Finished, check it off" or "Not finished, keep it". |
 | **Star papers** | Every 10 stars unlocks a new paper: colours (Sky, Blush, Kraft, Gold) and patterns (Dotted, Striped, Grid). Pick one when folding; your last choice is remembered. Unlocks are never spent or lost. The sample data starts at 9 stars, so the first demo session unlocks one. |
 | **Next task** | "What's your next task?" becomes what Start shows next time, so the decision is made at the end of a session, not at the anxious start. |
-| **Subject jars** | Each subject has a jar. Tap a jar to unfold its stars and reread every note with its date. Jars quiet for 7+ days are pointed out. Tap **+** to add a new jar. |
+| **Subject jars** | Each subject has a jar. Tap a jar to unfold its stars and reread every note with its date; tap a star to add or edit its note. Jars quiet for 7+ days are pointed out. Tap **+** to add a new jar. |
 | **Next tasks list** | Add, reorder ("Do next") and remove tasks. Each one should be small enough to start in 5 minutes. |
 | **Study together** | See who is studying now and join them. No hours, star counts or rankings are shown. |
 | **Tab bar** | A bottom tab bar with a line icon and label for each section (Next tasks, Start, Jars, Together). The current tab is filled black. Swiping between sections still works. |

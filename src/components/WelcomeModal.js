@@ -4,7 +4,7 @@ import { colors } from '../theme';
 
 const POINTS = [
   { title: 'Start small', text: 'Tap Start for just 5 minutes. Keep going only if you want to.' },
-  { title: 'Fold a star', text: "After each session, note what you did and draw a star. It folds into that subject's jar." },
+  { title: 'Fold a star', text: "After each session, draw a star to fold it into that subject's jar. A note is optional: skip it now and add or edit it later in Jars." },
   { title: 'Reread your jars', text: 'Unfold your stars before exams to see what you covered. Every 10 stars unlocks a new paper.' },
 ];
 

@@ -83,7 +83,7 @@ export default function App() {
       subjectId: a.subjectId,
       startedAt: a.startedAt,
       minutes,
-      note: a.stepText || 'Studied',
+      note: '', // optional; can be added or edited later in Jars
     };
     update((s) => ({ ...s, active: null, sessions: [...s.sessions, session] }));
     setLast({ ...session, stepId: a.stepId, stepText: a.stepText });

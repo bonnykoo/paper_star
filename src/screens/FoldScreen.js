@@ -44,7 +44,7 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
 
   const fold = (keep) => {
     setKeepStep(keep);
-    const finalNote = note.trim() || session.stepText || `Studied ${subject?.name || ''}`.trim();
+    const finalNote = note.trim(); // optional: empty notes can be added later in Jars
     onFold({ note: finalNote, nextStep: next.trim(), subjectId, keepStep: keep, paperId });
     setNote(finalNote);
     setFolded(true);
@@ -76,7 +76,7 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
             style={[styles.strip, { opacity: stripOpacity, transform: [{ scale: stripScale }, { rotate: stripRotate }] }]}
           >
             <Text style={styles.stripText} numberOfLines={2}>
-              {note}
+              {note || `${subject?.name || 'Study'} session`}
             </Text>
           </Animated.View>
           <Animated.View
@@ -174,6 +174,7 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
         ) : null}
         <Text style={styles.saved}>Saved · {formatMinutes(session.minutes)}</Text>
         <Text style={styles.h1}>What did you get done?</Text>
+        <Text style={styles.help}>Optional. You can skip this and add or edit it later in Jars.</Text>
         <TextInput
           value={note}
           onChangeText={setNote}

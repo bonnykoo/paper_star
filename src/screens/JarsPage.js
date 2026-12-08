@@ -11,6 +11,14 @@ export default function JarsPage({ state, update }) {
   const [open, setOpen] = useState(null);
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
+  const [editing, setEditing] = useState(null); // session id whose note is being edited
+  const [draft, setDraft] = useState('');
+
+  const saveNote = () => {
+    const text = draft.trim();
+    update((s) => ({ ...s, sessions: s.sessions.map((x) => (x.id === editing ? { ...x, note: text } : x)) }));
+    setEditing(null);
+  };
 
   const addJar = () => {
     const n = name.trim();
@@ -30,23 +38,66 @@ export default function JarsPage({ state, update }) {
         </Pressable>
         <Text style={styles.h1}>{subject?.name}</Text>
         <Text style={styles.sub}>
-          {stars.length === 1 ? '1 star' : `${stars.length} stars`}. Everything you did, in your own words.
+          {stars.length === 1 ? '1 star' : `${stars.length} stars`}. Everything you did, in your own words. Tap a star to edit its note.
         </Text>
         <View style={{ marginTop: 18 }}>
           {stars.length === 0 ? (
             <Text style={styles.sub}>No stars yet. Your first session will fold one here.</Text>
           ) : (
-            stars.map((s) => (
-              <View key={s.id} style={styles.note}>
-                <Star size={22} paper={paperById(s.paperId)} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.noteMeta}>
-                    {formatDate(s.startedAt)} · {formatMinutes(s.minutes)}
-                  </Text>
-                  <Text style={styles.noteText}>{s.note}</Text>
+            stars.map((s) =>
+              editing === s.id ? (
+                <View key={s.id} style={styles.note}>
+                  <Star size={22} paper={paperById(s.paperId)} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.noteMeta}>
+                      {formatDate(s.startedAt)} · {formatMinutes(s.minutes)}
+                    </Text>
+                    <TextInput
+                      value={draft}
+                      onChangeText={setDraft}
+                      onSubmitEditing={saveNote}
+                      autoFocus
+                      placeholder="What did you get done?"
+                      placeholderTextColor="#8A8A8A"
+                      style={styles.editInput}
+                      accessibilityLabel="Edit note"
+                    />
+                    <View style={styles.editRow}>
+                      <Pressable accessibilityRole="button" onPress={saveNote} style={styles.saveBtn}>
+                        <Text style={styles.saveText}>Save</Text>
+                      </Pressable>
+                      <Pressable accessibilityRole="button" onPress={() => setEditing(null)} style={styles.cancel}>
+                        <Text style={styles.cancelText}>Cancel</Text>
+                      </Pressable>
+                    </View>
+                  </View>
                 </View>
-              </View>
-            ))
+              ) : (
+                <Pressable
+                  key={s.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={s.note ? `Edit note: ${s.note}` : 'Add a note to this star'}
+                  onPress={() => {
+                    setEditing(s.id);
+                    setDraft(s.note || '');
+                  }}
+                  style={styles.note}
+                >
+                  <Star size={22} paper={paperById(s.paperId)} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.noteMeta}>
+                      {formatDate(s.startedAt)} · {formatMinutes(s.minutes)}
+                    </Text>
+                    {s.note ? (
+                      <Text style={styles.noteText}>{s.note}</Text>
+                    ) : (
+                      <Text style={styles.noteEmpty}>No note yet · Add one</Text>
+                    )}
+                  </View>
+                  <Text style={styles.editHint}>Edit</Text>
+                </Pressable>
+              )
+            )
           )}
         </View>
       </ScrollView>
@@ -209,6 +260,12 @@ const styles = StyleSheet.create({
   addText: { color: '#fff', fontWeight: '600', fontSize: 15 },
   cancel: { height: 40, justifyContent: 'center', alignSelf: 'flex-start' },
   cancelText: { fontSize: 14, color: colors.muted },
+  noteEmpty: { fontSize: 16, color: colors.muted, marginTop: 3, fontStyle: 'italic' },
+  editHint: { fontSize: 13, color: colors.muted, alignSelf: 'center', paddingLeft: 8 },
+  editInput: { height: 44, borderWidth: 1, borderColor: '#D6D6D4', borderRadius: 10, paddingHorizontal: 12, fontSize: 15, color: colors.ink, marginTop: 6 },
+  editRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
+  saveBtn: { height: 38, paddingHorizontal: 16, borderRadius: 10, backgroundColor: colors.ink, justifyContent: 'center' },
+  saveText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   back: { height: 44, justifyContent: 'center' },
   backText: { fontSize: 16, color: colors.ink, fontWeight: '500' },
   note: { flexDirection: 'row', gap: 12, paddingVertical: 14, borderTopWidth: 1, borderColor: colors.line },
