@@ -19,9 +19,9 @@ import { PAPERS, paperById, unlockedPapers, unlockedCount, starsToNext } from '.
 import { colors } from '../theme';
 import { formatMinutes } from '../data';
 
-// The session is already saved. The student writes one optional line, then draws
-// a star to check off the step, like ticking a box. The note folds into the jar
-// either way; "Not finished yet" keeps the step on the list.
+// The session is already saved. The student answers two optional questions (or
+// skips them), then always draws the star with a finger to fold it into the jar.
+// For a task session they also choose whether the task is finished.
 export default function FoldScreen({ session, subjects, jarItems, totalStars, lastPaper, upNext, onFold, onAgain, onDone }) {
   const [note, setNote] = useState('');
   const [next, setNext] = useState('');
@@ -29,6 +29,7 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
   const [keepStep, setKeepStep] = useState(false);
   const [folded, setFolded] = useState(false);
   const [drawing, setDrawing] = useState(false);
+  const [finished, setFinished] = useState(true);
   const available = unlockedPapers(totalStars);
   const [paperId, setPaperId] = useState(available.some((p) => p.id === lastPaper) ? lastPaper : available[0].id);
   // This session's star may have reached a new 10-star milestone.
@@ -119,15 +120,39 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
   if (drawing) {
     return (
       <View style={styles.wrap}>
-        <Text style={styles.saved}>Check it off</Text>
-        <Text style={styles.h1}>Finished "{session.stepText}"?</Text>
-        <Text style={styles.sub}>Draw a star through the five points to check it off. Your note folds into your jar either way.</Text>
+        <Text style={styles.saved}>Fold your star</Text>
+        <Text style={styles.h1}>Draw your star</Text>
+        <Text style={styles.sub}>
+          Trace a star through the five points to fold it into your {subject?.name || 'General'} jar.
+        </Text>
+        {session.stepText ? (
+          <View style={{ marginTop: 14 }}>
+            <Text style={styles.taskLabel} numberOfLines={1}>
+              {session.stepText}
+            </Text>
+            <View style={styles.chips}>
+              <Pressable
+                accessibilityRole="radio"
+                accessibilityState={{ selected: finished }}
+                onPress={() => setFinished(true)}
+                style={[styles.chip, finished && styles.chipOn]}
+              >
+                <Text style={[styles.chipText, finished && { color: '#fff' }]}>Finished, check it off</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="radio"
+                accessibilityState={{ selected: !finished }}
+                onPress={() => setFinished(false)}
+                style={[styles.chip, !finished && styles.chipOn]}
+              >
+                <Text style={[styles.chipText, !finished && { color: '#fff' }]}>Not finished, keep it</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
         <View style={styles.padWrap}>
-          <DrawPad onComplete={() => fold(false)} />
+          <DrawPad onComplete={() => fold(!finished)} />
         </View>
-        <Pressable accessibilityRole="button" onPress={() => fold(true)} style={styles.outline}>
-          <Text style={styles.outlineText}>Not finished yet, keep this task</Text>
-        </Pressable>
         <Pressable accessibilityRole="button" onPress={() => setDrawing(false)} style={styles.ghost}>
           <Text style={styles.ghostText}>Back to my note</Text>
         </Pressable>
@@ -215,13 +240,23 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
 
         <Pressable
           accessibilityRole="button"
-          onPress={() => (session.stepText ? setDrawing(true) : fold(false))}
+          onPress={() => setDrawing(true)}
           style={[styles.primary, { marginTop: 28 }]}
         >
           <Star size={20} fill="#fff" />
-          <Text style={styles.primaryText}>{session.stepText ? 'Next: check it off' : 'Fold my star'}</Text>
+          <Text style={styles.primaryText}>Next: draw my star</Text>
         </Pressable>
-        <Text style={styles.help}>Leave anything blank and it still folds.</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            setNote('');
+            setNext('');
+            setDrawing(true);
+          }}
+          style={styles.ghost}
+        >
+          <Text style={styles.ghostText}>Skip for now</Text>
+        </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -279,6 +314,7 @@ const styles = StyleSheet.create({
   paper: { width: 64, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: colors.line, alignItems: 'center' },
   paperOn: { borderColor: colors.ink, borderWidth: 2 },
   paperName: { fontSize: 12, color: colors.ink, marginTop: 4 },
+  taskLabel: { fontSize: 15, fontWeight: '600', color: colors.ink },
   padWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   outline: { height: 56, borderRadius: 16, borderWidth: 1.5, borderColor: '#CFCFCD', alignItems: 'center', justifyContent: 'center' },
   outlineText: { fontSize: 16, fontWeight: '500', color: colors.ink },

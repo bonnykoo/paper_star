@@ -26,13 +26,15 @@ export default function DrawPad({ ink = '#111111', bg = '#FFFFFF', onComplete })
   const firstTipRef = useRef(null); // the point the star was started from
   const [closing, setClosing] = useState(false);
   const [done, setDone] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   const finish = () => {
     if (doneRef.current) return;
     doneRef.current = true;
     setDone(true);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    setTimeout(() => onComplete && onComplete(), 450);
+    setTimeout(() => onCompleteRef.current && onCompleteRef.current(), 450);
   };
 
   const near = (i, x, y, r) => {

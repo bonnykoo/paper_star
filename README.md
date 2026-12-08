@@ -11,8 +11,8 @@ Paper Star helps students get past the hardest first minutes of studying by shri
 | **A small start** | Start shows one small, concrete next task, like "Problems 7–10", and begins a 5-minute "just begin" timer. |
 | **Keep going?** | After 5 minutes the app asks whether to continue to 25 minutes or stop. Either way the session counts. |
 | **Automatic tracking** | Time is counted from the start time, so it keeps counting if the phone locks or the app closes. The session is saved before any question is asked. |
-| **Note-stars** | Each session folds into one paper star holding a one-line note: "What did you get done?" Suggestions make it one tap, and it can be left blank. |
-| **Draw a star to check it off** | After the note, the student traces a star through five points to check off the task, like ticking a box on a to-do list. "Not finished yet" keeps the task on the list; the note folds into the jar either way. Free-study sessions skip this. |
+| **Note-stars** | Each session folds into one paper star holding a one-line note: "What did you get done?" Suggestions make it one tap, and **Skip for now** skips both questions. |
+| **Draw every star** | Every star is folded by tracing it through five points with a finger. For a task session, the student first picks "Finished, check it off" or "Not finished, keep it". |
 | **Star papers** | Every 10 stars unlocks a new paper: colours (Sky, Blush, Kraft, Gold) and patterns (Dotted, Striped, Grid). Pick one when folding; your last choice is remembered. Unlocks are never spent or lost. The sample data starts at 9 stars, so the first demo session unlocks one. |
 | **Next task** | "What's your next task?" becomes what Start shows next time, so the decision is made at the end of a session, not at the anxious start. |
 | **Subject jars** | Each subject has a jar. Tap a jar to unfold its stars and reread every note with its date. Jars quiet for 7+ days are pointed out. Tap **+** to add a new jar. |
