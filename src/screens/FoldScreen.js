@@ -60,7 +60,7 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
     const stripScale = shrink.interpolate({ inputRange: [0, 1], outputRange: [1, 0.15] });
     const stripRotate = shrink.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-25deg'] });
     const starScale = shrink.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 0.4, 1] });
-    const starY = drop.interpolate({ inputRange: [0, 1], outputRange: [0, 150] });
+    const starY = drop.interpolate({ inputRange: [0, 1], outputRange: [0, 210] });
     const starFade = drop.interpolate({ inputRange: [0, 0.9, 1], outputRange: [1, 1, 0] });
     const jarIn = drop.interpolate({ inputRange: [0, 1], outputRange: [0.25, 1] });
 
@@ -72,6 +72,7 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
         </Text>
 
         <View style={styles.stage}>
+          <View style={styles.scene}>
           <Animated.View
             style={[styles.strip, { opacity: stripOpacity, transform: [{ scale: stripScale }, { rotate: stripRotate }] }]}
           >
@@ -85,8 +86,9 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
             <Star size={56} paper={paperById(paperId)} />
           </Animated.View>
           <Animated.View style={{ position: 'absolute', bottom: 0, opacity: jarIn }}>
-            <Jar items={jarItems} width={130} />
+            <Jar items={jarItems} width={180} />
           </Animated.View>
+          </View>
         </View>
 
         {session.stepText ? (
@@ -300,7 +302,9 @@ const styles = StyleSheet.create({
   primaryText: { color: '#fff', fontSize: 18, fontWeight: '600' },
   ghost: { height: 48, alignItems: 'center', justifyContent: 'center' },
   ghostText: { fontSize: 16, fontWeight: '500', color: colors.ink },
-  stage: { flex: 1, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 30, minHeight: 300 },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 300 },
+  // A fixed-size scene, centred in the free space: the note at the top, the jar at the bottom.
+  scene: { width: 300, height: 360, alignItems: 'center' },
   strip: {
     backgroundColor: colors.soft,
     borderWidth: 1,
