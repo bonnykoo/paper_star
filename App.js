@@ -5,6 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import TabBar from './src/components/TabBar';
 import WelcomeModal from './src/components/WelcomeModal';
+import SettingsModal from './src/components/SettingsModal';
 import StartPage from './src/screens/StartPage';
 import PlanPage from './src/screens/PlanPage';
 import JarsPage from './src/screens/JarsPage';
@@ -22,6 +23,7 @@ export default function App() {
   const [last, setLast] = useState(null); // the session being folded
   const [page, setPage] = useState(START_PAGE);
   const [duration, setDuration] = useState(QUICK_START_MINUTES); // quick start by default
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
   const pager = useRef(null);
@@ -68,6 +70,7 @@ export default function App() {
         stepText: step?.text || null,
         withFriend,
         targetMinutes: duration,
+        countUp: s.countUp !== false,
         extended: false,
         demoSpeed: s.demoSpeed,
       },
@@ -166,14 +169,7 @@ export default function App() {
                 contentContainerStyle={{ flexGrow: 1 }}
               >
                 <View style={{ width, height }}>
-                  <PlanPage
-                    state={state}
-                    update={update}
-                    onReset={() => {
-                      update(() => ({ showMe: true, ...freshState() }));
-                      goToPage(START_PAGE);
-                    }}
-                  />
+                  <PlanPage state={state} update={update} />
                 </View>
                 <View style={{ width, height }}>
                   <StartPage
@@ -190,6 +186,7 @@ export default function App() {
                     }
                     duration={duration}
                     onDuration={setDuration}
+                    onSettings={() => setSettingsOpen(true)}
                     onStart={() => start()}
                   />
                 </View>
@@ -203,6 +200,17 @@ export default function App() {
             ) : null}
 
             <TabBar current={page} onSelect={goToPage} />
+            <SettingsModal
+              visible={settingsOpen}
+              state={state}
+              update={update}
+              onReset={() => {
+                update(() => ({ showMe: true, ...freshState() }));
+                setDuration(QUICK_START_MINUTES);
+                goToPage(START_PAGE);
+              }}
+              onClose={() => setSettingsOpen(false)}
+            />
             <WelcomeModal visible={!state.welcomed} onClose={() => update((s) => ({ ...s, welcomed: true }))} />
           </View>
         ) : null}

@@ -23,7 +23,7 @@ Paper Star helps students get past the hardest first minutes of studying by shri
 | **Tab bar** | A bottom tab bar with a line icon and label for each section (Next tasks, Start, Jars, Together). The current tab is filled black. Swiping between sections still works. |
 | **Send a star** | On Together, send a friend a gold friend star with a short note (quick picks or up to 60 characters). Each friend can get one star from you every 12 hours. |
 | **Receiving a star** | A card on Start says who sent you a star; tap it to unfold the note, then keep it on the **From friends** shelf in Jars. Friend stars don't count toward unlocking papers. The sample data includes one waiting star from Hana. |
-| **Demo speed** | In Next tasks → Settings, one second counts as one minute. |
+| **Settings** | The gear on Start opens Settings: the timer counts up by default or can count down; Demo speed (one second counts as one minute) and Reset demo data. |
 
 Data is saved on the device. The app starts with sample jars, tasks and stars; Settings → Reset demo data restores them.
 
@@ -62,8 +62,9 @@ src/screens/StartPage.js      Home: the next task and one Start button
 src/screens/FocusScreen.js    Timer, time's-up prompt and extensions
 src/components/DrawPad.js     Trace a star to check off a task
 src/components/TabBar.js      Bottom tab bar with icons and labels
+src/components/SettingsModal.js  Timer direction, demo speed, reset
 src/screens/FoldScreen.js     Note, next task, check-off and the folding animation
 src/screens/JarsPage.js       Subject jars; tap to unfold notes, + to add a jar
-src/screens/PlanPage.js       Next tasks and settings
+src/screens/PlanPage.js       Next tasks
 src/screens/FriendsPage.js    Study together
 ```

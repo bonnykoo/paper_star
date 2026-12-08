@@ -1,17 +1,26 @@
 import { useState } from 'react';
 import { View, Text, Pressable, Modal, StyleSheet } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import Star from '../components/Star';
 import { colors, DURATIONS, QUICK_START_MINUTES } from '../theme';
 import { FRIEND_PAPER } from '../papers';
 
 // Home: one concrete next step and one button. Starting means "just 5 minutes".
-export default function StartPage({ step, subject, friendStudying, gift, onKeepGift, duration, onDuration, onStart }) {
+export default function StartPage({ step, subject, friendStudying, gift, onKeepGift, duration, onDuration, onSettings, onStart }) {
   const [reading, setReading] = useState(null);
   return (
     <View style={styles.wrap}>
-      <View style={styles.brand}>
-        <Star size={20} />
-        <Text style={styles.brandText}>Paper Star</Text>
+      <View style={styles.header}>
+        <View style={styles.brand}>
+          <Star size={20} />
+          <Text style={styles.brandText}>Paper Star</Text>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={onSettings} style={styles.gear}>
+          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.ink} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+            <Circle cx={12} cy={12} r={3} />
+            <Path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+          </Svg>
+        </Pressable>
       </View>
 
       {gift ? (
@@ -94,6 +103,8 @@ export default function StartPage({ step, subject, friendStudying, gift, onKeepG
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, paddingHorizontal: 24, paddingTop: 16 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  gear: { width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   brandText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   center: { flex: 1, justifyContent: 'center' },

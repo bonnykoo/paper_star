@@ -53,7 +53,8 @@ export default function FocusScreen({ active, onExtend, onEnd, onCancel }) {
   // Add time from now if the student has already run over.
   const extend = (n) => onExtend(Math.max(target, Math.ceil(minutes)) + n);
 
-  const big = timeUp ? clock(minutes) : clock(target - minutes);
+  const countUp = active.countUp !== false;
+  const big = timeUp || countUp ? clock(minutes) : clock(target - minutes);
   const caption = timeUp ? 'Studied so far' : null; // while counting down, just the timer
   const firstPeriod = !active.extended;
 

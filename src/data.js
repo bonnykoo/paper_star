@@ -44,6 +44,7 @@ function sampleState() {
     sent: {}, // friend name -> time the last star was sent
     active: null,
     demoSpeed: false,
+    countUp: true, // timer counts up by default; Settings can switch to counting down
     welcomed: false, // the welcome screen shows once
   };
 }

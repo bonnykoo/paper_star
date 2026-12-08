@@ -4,7 +4,7 @@ import { colors } from '../theme';
 import { newId, subjectName } from '../data';
 
 // A short list of concrete next steps. The top one is what Start shows.
-export default function PlanPage({ state, update, onReset }) {
+export default function PlanPage({ state, update }) {
   const [text, setText] = useState('');
   const [subjectId, setSubjectId] = useState(state.subjects[0]?.id);
 
@@ -79,24 +79,6 @@ export default function PlanPage({ state, update, onReset }) {
         </Pressable>
       </View>
 
-      <Text style={styles.h2}>Settings</Text>
-      <View style={[styles.setting, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.strong}>Demo speed</Text>
-          <Text style={styles.muted}>One second counts as one minute, for presenting.</Text>
-        </View>
-        <Switch
-          value={state.demoSpeed}
-          onValueChange={(v) => update((s) => ({ ...s, demoSpeed: v }))}
-          trackColor={{ true: colors.ink, false: '#BDBDBD' }}
-          thumbColor="#fff"
-          activeThumbColor="#fff"
-        />
-      </View>
-      <Pressable accessibilityRole="button" onPress={onReset} style={styles.setting}>
-        <Text style={styles.strong}>Reset demo data</Text>
-        <Text style={styles.muted}>Restores the sample jars, tasks and stars.</Text>
-      </Pressable>
     </ScrollView>
   );
 }
