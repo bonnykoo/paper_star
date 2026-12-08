@@ -14,17 +14,20 @@ import {
 import * as Haptics from 'expo-haptics';
 import Star from '../components/Star';
 import Jar from '../components/Jar';
+import DrawPad from '../components/DrawPad';
 import { colors } from '../theme';
 import { formatMinutes } from '../data';
 
-// The session is already saved. Here the student writes one line, and it folds
-// into a paper star in that subject's jar. Both questions are optional.
-export default function FoldScreen({ session, subjects, jarCount, onFold, onAgain, onDone }) {
+// The session is already saved. The student writes one optional line, then draws
+// a star to check off the step, like ticking a box. The note folds into the jar
+// either way; "Not finished yet" keeps the step on the list.
+export default function FoldScreen({ session, subjects, jarCount, upNext, onFold, onAgain, onDone }) {
   const [note, setNote] = useState('');
   const [next, setNext] = useState('');
   const [subjectId, setSubjectId] = useState(session.subjectId);
   const [keepStep, setKeepStep] = useState(false);
   const [folded, setFolded] = useState(false);
+  const [drawing, setDrawing] = useState(false);
 
   const shrink = useRef(new Animated.Value(0)).current; // 0 = note strip, 1 = star
   const drop = useRef(new Animated.Value(0)).current;
@@ -32,9 +35,10 @@ export default function FoldScreen({ session, subjects, jarCount, onFold, onAgai
   const subject = subjects.find((s) => s.id === subjectId);
   const suggestions = [session.stepText, 'Reviewed my notes', 'Practice problems'].filter(Boolean);
 
-  const fold = () => {
+  const fold = (keep) => {
+    setKeepStep(keep);
     const finalNote = note.trim() || session.stepText || `Studied ${subject?.name || ''}`.trim();
-    onFold({ note: finalNote, nextStep: next.trim(), subjectId, keepStep });
+    onFold({ note: finalNote, nextStep: next.trim(), subjectId, keepStep: keep });
     setNote(finalNote);
     setFolded(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
@@ -78,10 +82,19 @@ export default function FoldScreen({ session, subjects, jarCount, onFold, onAgai
           </Animated.View>
         </View>
 
-        {next.trim() || session.stepText ? (
+        {session.stepText ? (
+          <View style={styles.checkRow}>
+            <Star size={20} fill={keepStep ? 'transparent' : colors.ink} stroke={colors.ink} />
+            <Text style={[styles.checkText, !keepStep && styles.checkDone]} numberOfLines={1}>
+              {session.stepText}
+            </Text>
+          </View>
+        ) : null}
+
+        {upNext ? (
           <View style={styles.nextCard}>
             <Text style={styles.nextLabel}>Next time, Start will show</Text>
-            <Text style={styles.nextText}>{next.trim() || (keepStep ? session.stepText : 'your next planned step')}</Text>
+            <Text style={styles.nextText}>{upNext}</Text>
           </View>
         ) : null}
 
@@ -93,6 +106,25 @@ export default function FoldScreen({ session, subjects, jarCount, onFold, onAgai
             <Text style={styles.ghostText}>Done</Text>
           </Pressable>
         </View>
+      </View>
+    );
+  }
+
+  if (drawing) {
+    return (
+      <View style={styles.wrap}>
+        <Text style={styles.saved}>Check it off</Text>
+        <Text style={styles.h1}>Finished "{session.stepText}"?</Text>
+        <Text style={styles.sub}>Draw a star through the five points to check it off. Your note folds into your jar either way.</Text>
+        <View style={styles.padWrap}>
+          <DrawPad onComplete={() => fold(false)} />
+        </View>
+        <Pressable accessibilityRole="button" onPress={() => fold(true)} style={styles.outline}>
+          <Text style={styles.outlineText}>Not finished yet, keep this step</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => setDrawing(false)} style={styles.ghost}>
+          <Text style={styles.ghostText}>Back to my note</Text>
+        </Pressable>
       </View>
     );
   }
@@ -139,33 +171,20 @@ export default function FoldScreen({ session, subjects, jarCount, onFold, onAgai
         <Text style={styles.help}>Start will show this next time, so you won't have to decide.</Text>
         <TextInput
           value={next}
-          onChangeText={(t) => {
-            setNext(t);
-            if (t) setKeepStep(false);
-          }}
+          onChangeText={setNext}
           placeholder="Problems 7–10"
           placeholderTextColor="#8A8A8A"
           style={styles.input}
           accessibilityLabel="Next step"
         />
-        {session.stepText ? (
-          <View style={styles.chips}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setKeepStep(!keepStep);
-                setNext('');
-              }}
-              style={[styles.chip, keepStep && styles.chipOn]}
-            >
-              <Text style={[styles.chipText, keepStep && { color: '#fff' }]}>Not finished, keep this step</Text>
-            </Pressable>
-          </View>
-        ) : null}
 
-        <Pressable accessibilityRole="button" onPress={fold} style={[styles.primary, { marginTop: 28 }]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => (session.stepText ? setDrawing(true) : fold(false))}
+          style={[styles.primary, { marginTop: 28 }]}
+        >
           <Star size={20} fill="#fff" />
-          <Text style={styles.primaryText}>Fold my star</Text>
+          <Text style={styles.primaryText}>{session.stepText ? 'Next: check it off' : 'Fold my star'}</Text>
         </Pressable>
         <Text style={styles.help}>Leave anything blank and it still folds.</Text>
       </ScrollView>
@@ -218,6 +237,12 @@ const styles = StyleSheet.create({
     maxWidth: 300,
   },
   stripText: { fontSize: 16, color: colors.ink, fontWeight: '500' },
+  padWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  outline: { height: 56, borderRadius: 16, borderWidth: 1.5, borderColor: '#CFCFCD', alignItems: 'center', justifyContent: 'center' },
+  outlineText: { fontSize: 16, fontWeight: '500', color: colors.ink },
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderWidth: 1, borderColor: colors.line, borderRadius: 12, marginBottom: 10 },
+  checkText: { fontSize: 15, fontWeight: '500', color: colors.ink, flex: 1 },
+  checkDone: { color: colors.muted, textDecorationLine: 'line-through' },
   nextCard: { backgroundColor: colors.soft, borderRadius: 12, padding: 14, marginBottom: 14 },
   nextLabel: { fontSize: 12, color: colors.muted, fontWeight: '500' },
   nextText: { fontSize: 15, fontWeight: '500', color: colors.ink, marginTop: 3 },

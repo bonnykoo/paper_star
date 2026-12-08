@@ -131,6 +131,7 @@ export default function App() {
             session={last}
             subjects={state.subjects}
             jarCount={jarFor(state, last.subjectId).length}
+            upNext={state.steps[0]?.text}
             onFold={fold}
             onAgain={() => start()}
             onDone={goHome}

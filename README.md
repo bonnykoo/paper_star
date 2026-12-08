@@ -12,6 +12,7 @@ Paper Star helps students get past the hardest first minutes of studying by shri
 | **Keep going?** | After 5 minutes the app asks whether to continue to 25 minutes or stop. Either way the session counts. |
 | **Automatic tracking** | Time is counted from the start time, so it keeps counting if the phone locks or the app closes. The session is saved before any question is asked. |
 | **Note-stars** | Each session folds into one paper star holding a one-line note: "What did you get done?" Suggestions make it one tap, and it can be left blank. |
+| **Draw a star to check it off** | After the note, the student traces a star through five points to check off the step, like ticking a box on a to-do list. "Not finished yet" keeps the step on the list; the note folds into the jar either way. Free-study sessions skip this. |
 | **Next step** | "What's your next step?" becomes what Start shows next time, so the decision is made at the end of a session, not at the anxious start. |
 | **Subject jars** | Each subject has a jar. Tap a jar to unfold its stars and reread every note with its date. Jars quiet for 7+ days are pointed out. |
 | **Next steps list** | Add, reorder ("Do next") and remove steps; add subjects. |
@@ -52,7 +53,8 @@ src/components/Star.js        Folded paper star
 src/components/Jar.js         Jar filled with stars
 src/screens/StartPage.js      Home: the next step and one Start button
 src/screens/FocusScreen.js    5-minute start, keep-going prompt, timer
-src/screens/FoldScreen.js     Note, next step and the folding animation
+src/components/DrawPad.js     Trace a star to check off a step
+src/screens/FoldScreen.js     Note, next step, check-off and the folding animation
 src/screens/JarsPage.js       Subject jars; tap to unfold and reread notes
 src/screens/PlanPage.js       Next steps, subjects, settings
 src/screens/FriendsPage.js    Study together
