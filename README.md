@@ -15,8 +15,8 @@ Paper Star helps students get past the hardest first minutes of studying by shri
 | **Draw a star to check it off** | After the note, the student traces a star through five points to check off the step, like ticking a box on a to-do list. "Not finished yet" keeps the step on the list; the note folds into the jar either way. Free-study sessions skip this. |
 | **Star papers** | Every 10 stars unlocks a new paper: colours (Sky, Blush, Kraft, Gold) and patterns (Dotted, Striped, Grid). Pick one when folding; your last choice is remembered. Unlocks are never spent or lost. The sample data starts at 9 stars, so the first demo session unlocks one. |
 | **Next step** | "What's your next step?" becomes what Start shows next time, so the decision is made at the end of a session, not at the anxious start. |
-| **Subject jars** | Each subject has a jar. Tap a jar to unfold its stars and reread every note with its date. Jars quiet for 7+ days are pointed out. |
-| **Next steps list** | Add, reorder ("Do next") and remove steps; add subjects. |
+| **Subject jars** | Each subject has a jar. Tap a jar to unfold its stars and reread every note with its date. Jars quiet for 7+ days are pointed out. Tap **+** to add a new jar. |
+| **Next steps list** | Add, reorder ("Do next") and remove steps. |
 | **Study together** | See who is studying now and join them. No hours, star counts or rankings are shown. |
 | **Demo speed** | In Next steps → Settings, one second counts as one minute. |
 
@@ -57,7 +57,7 @@ src/screens/StartPage.js      Home: the next step and one Start button
 src/screens/FocusScreen.js    5-minute start, keep-going prompt, timer
 src/components/DrawPad.js     Trace a star to check off a step
 src/screens/FoldScreen.js     Note, next step, check-off and the folding animation
-src/screens/JarsPage.js       Subject jars; tap to unfold and reread notes
-src/screens/PlanPage.js       Next steps, subjects, settings
+src/screens/JarsPage.js       Subject jars; tap to unfold notes, + to add a jar
+src/screens/PlanPage.js       Next steps and settings
 src/screens/FriendsPage.js    Study together
 ```

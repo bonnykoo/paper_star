@@ -7,12 +7,12 @@ import { newId, subjectName } from '../data';
 export default function PlanPage({ state, update, onReset }) {
   const [text, setText] = useState('');
   const [subjectId, setSubjectId] = useState(state.subjects[0]?.id);
-  const [newSubject, setNewSubject] = useState('');
 
   const addStep = () => {
     const t = text.trim();
     if (!t) return;
-    update((s) => ({ ...s, steps: [...s.steps, { id: newId(), subjectId, text: t }] }));
+    const sid = state.subjects.some((x) => x.id === subjectId) ? subjectId : state.subjects[0]?.id;
+    update((s) => ({ ...s, steps: [...s.steps, { id: newId(), subjectId: sid, text: t }] }));
     setText('');
   };
   const toTop = (id) =>
@@ -21,14 +21,6 @@ export default function PlanPage({ state, update, onReset }) {
       return { ...s, steps: [step, ...s.steps.filter((x) => x.id !== id)] };
     });
   const remove = (id) => update((s) => ({ ...s, steps: s.steps.filter((x) => x.id !== id) }));
-  const addSubject = () => {
-    const n = newSubject.trim();
-    if (!n) return;
-    const id = newId();
-    update((s) => ({ ...s, subjects: [...s.subjects, { id, name: n }] }));
-    setSubjectId(id);
-    setNewSubject('');
-  };
 
   return (
     <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
@@ -83,23 +75,6 @@ export default function PlanPage({ state, update, onReset }) {
           accessibilityLabel="New step"
         />
         <Pressable accessibilityRole="button" onPress={addStep} style={styles.addBtn}>
-          <Text style={styles.addText}>Add</Text>
-        </Pressable>
-      </View>
-
-      <Text style={styles.h2}>Subjects</Text>
-      <Text style={styles.sub}>Each subject has its own jar.</Text>
-      <View style={styles.addRow}>
-        <TextInput
-          value={newSubject}
-          onChangeText={setNewSubject}
-          onSubmitEditing={addSubject}
-          placeholder="New subject, like Biology"
-          placeholderTextColor="#8A8A8A"
-          style={styles.input}
-          accessibilityLabel="New subject"
-        />
-        <Pressable accessibilityRole="button" onPress={addSubject} style={styles.addBtn}>
           <Text style={styles.addText}>Add</Text>
         </Pressable>
       </View>

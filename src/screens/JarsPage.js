@@ -1,14 +1,24 @@
 import { useState } from 'react';
-import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, TextInput, StyleSheet } from 'react-native';
 import Jar from '../components/Jar';
 import Star from '../components/Star';
 import { colors, NEGLECTED_DAYS } from '../theme';
-import { jarFor, jarItems, isNeglected, formatDate, formatMinutes } from '../data';
+import { newId, jarFor, jarItems, isNeglected, formatDate, formatMinutes } from '../data';
 import { PAPERS, paperById, unlockedCount, starsToNext, STARS_PER_UNLOCK } from '../papers';
 
 // One jar per subject. Tap a jar to unfold its stars and reread what you did.
-export default function JarsPage({ state }) {
+export default function JarsPage({ state, update }) {
   const [open, setOpen] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState('');
+
+  const addJar = () => {
+    const n = name.trim();
+    if (!n) return;
+    update((s) => ({ ...s, subjects: [...s.subjects, { id: newId(), name: n }] }));
+    setName('');
+    setAdding(false);
+  };
 
   if (open) {
     const subject = state.subjects.find((s) => s.id === open);
@@ -70,7 +80,43 @@ export default function JarsPage({ state }) {
             </Pressable>
           );
         })}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add a new jar"
+          onPress={() => setAdding(true)}
+          style={styles.cell}
+        >
+          <View style={styles.plusJar}>
+            <Text style={styles.plus}>+</Text>
+          </View>
+          <Text style={styles.cellName}>New jar</Text>
+          <Text style={styles.cellCount}> </Text>
+        </Pressable>
       </View>
+
+      {adding ? (
+        <View style={styles.addCard}>
+          <Text style={styles.cardTitle}>Name your new jar</Text>
+          <View style={styles.addRow}>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              onSubmitEditing={addJar}
+              autoFocus
+              placeholder="Biology"
+              placeholderTextColor="#8A8A8A"
+              style={styles.input}
+              accessibilityLabel="New jar name"
+            />
+            <Pressable accessibilityRole="button" accessibilityLabel="Add jar" onPress={addJar} style={styles.addBtn}>
+              <Text style={styles.addText}>Add</Text>
+            </Pressable>
+          </View>
+          <Pressable accessibilityRole="button" onPress={() => { setAdding(false); setName(''); }} style={styles.cancel}>
+            <Text style={styles.cancelText}>Cancel</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {neglected.length ? (
         <View style={styles.card}>
@@ -121,6 +167,25 @@ const styles = StyleSheet.create({
   paperCell: { width: '30%', flexGrow: 1, alignItems: 'center', paddingVertical: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 12 },
   paperName: { fontSize: 13, fontWeight: '500', color: colors.ink, marginTop: 6 },
   paperMeta: { fontSize: 12, color: colors.muted, marginTop: 1 },
+  plusJar: {
+    width: 84,
+    height: 94,
+    marginTop: 9,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#9A9A9A',
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plus: { fontSize: 34, fontWeight: '300', color: colors.ink },
+  addCard: { backgroundColor: colors.soft, borderRadius: 12, padding: 14, marginTop: 16 },
+  addRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  input: { flex: 1, minWidth: 0, height: 46, backgroundColor: '#fff', borderWidth: 1, borderColor: '#D6D6D4', borderRadius: 11, paddingHorizontal: 12, fontSize: 15, color: colors.ink },
+  addBtn: { height: 46, paddingHorizontal: 18, borderRadius: 11, backgroundColor: colors.ink, justifyContent: 'center' },
+  addText: { color: '#fff', fontWeight: '600', fontSize: 15 },
+  cancel: { height: 40, justifyContent: 'center', alignSelf: 'flex-start' },
+  cancelText: { fontSize: 14, color: colors.muted },
   back: { height: 44, justifyContent: 'center' },
   backText: { fontSize: 16, color: colors.ink, fontWeight: '500' },
   note: { flexDirection: 'row', gap: 12, paddingVertical: 14, borderTopWidth: 1, borderColor: colors.line },

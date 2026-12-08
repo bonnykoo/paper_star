@@ -177,7 +177,7 @@ export default function App() {
                   />
                 </View>
                 <View style={{ width, height }}>
-                  <JarsPage state={state} />
+                  <JarsPage state={state} update={update} />
                 </View>
                 <View style={{ width, height }}>
                   <FriendsPage showMe={state.showMe} update={update} onJoin={(name) => start(name)} />

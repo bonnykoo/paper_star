@@ -77,7 +77,7 @@ export function jarFor(state, subjectId) {
 // A subject whose jar hasn't had a star for a week is quietly pointed out.
 export function isNeglected(state, subjectId, now = Date.now()) {
   const stars = jarFor(state, subjectId);
-  if (!stars.length) return true;
+  if (!stars.length) return false; // a new, empty jar isn't flagged
   const last = Math.max(...stars.map((s) => s.startedAt));
   return now - last > NEGLECTED_DAYS * DAY;
 }
