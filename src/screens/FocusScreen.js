@@ -49,9 +49,7 @@ export default function FocusScreen({ active, onKeepGoing, onEnd, onCancel }) {
     ? 'Left in this session'
     : pastStart
     ? 'Studied so far'
-    : canFold
-    ? 'Just 5 minutes. You can stop after.'
-    : `Stars fold after ${MIN_SECONDS} seconds.`;
+    : null; // the first 5 minutes show just the timer
 
   return (
     <View style={styles.wrap}>
@@ -63,7 +61,7 @@ export default function FocusScreen({ active, onKeepGoing, onEnd, onCancel }) {
 
       <View style={styles.center}>
         <Text style={styles.clock}>{big}</Text>
-        <Text style={styles.caption}>{caption}</Text>
+        {caption ? <Text style={styles.caption}>{caption}</Text> : null}
       </View>
 
       {asking ? (
