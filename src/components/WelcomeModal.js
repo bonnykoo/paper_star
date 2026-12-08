@@ -14,7 +14,7 @@ export default function WelcomeModal({ visible, onClose }) {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.scrim}>
         <View style={styles.card} accessibilityViewIsModal>
-          <Star size={48} fold="#fff" />
+          <Star size={48} />
           <Text style={styles.title} accessibilityRole="header">
             Welcome to Paper Star
           </Text>
