@@ -2,26 +2,26 @@
 
 **CAS2201 Introduction to Human-Computer Interaction, Team 05**
 
-Paper Star helps students get past the hardest first minutes of studying by shrinking the start to one five-minute step, and turns each session into a folded paper star holding a note they can reread to see what they have actually learned.
+Paper Star helps students get past the hardest first minutes of studying by shrinking the start to one small task and five minutes, and turns each session into a folded paper star holding a note they can reread to see what they have actually learned.
 
 ## What the prototype does (redesign branch)
 
 | Feature | What works |
 |---|---|
-| **A small start** | Start shows one concrete next step, like "Problems 7–10", and begins a 5-minute "just begin" timer. |
+| **A small start** | Start shows one small, concrete next task, like "Problems 7–10", and begins a 5-minute "just begin" timer. |
 | **Keep going?** | After 5 minutes the app asks whether to continue to 25 minutes or stop. Either way the session counts. |
 | **Automatic tracking** | Time is counted from the start time, so it keeps counting if the phone locks or the app closes. The session is saved before any question is asked. |
 | **Note-stars** | Each session folds into one paper star holding a one-line note: "What did you get done?" Suggestions make it one tap, and it can be left blank. |
-| **Draw a star to check it off** | After the note, the student traces a star through five points to check off the step, like ticking a box on a to-do list. "Not finished yet" keeps the step on the list; the note folds into the jar either way. Free-study sessions skip this. |
+| **Draw a star to check it off** | After the note, the student traces a star through five points to check off the task, like ticking a box on a to-do list. "Not finished yet" keeps the task on the list; the note folds into the jar either way. Free-study sessions skip this. |
 | **Star papers** | Every 10 stars unlocks a new paper: colours (Sky, Blush, Kraft, Gold) and patterns (Dotted, Striped, Grid). Pick one when folding; your last choice is remembered. Unlocks are never spent or lost. The sample data starts at 9 stars, so the first demo session unlocks one. |
-| **Next step** | "What's your next step?" becomes what Start shows next time, so the decision is made at the end of a session, not at the anxious start. |
+| **Next task** | "What's your next task?" becomes what Start shows next time, so the decision is made at the end of a session, not at the anxious start. |
 | **Subject jars** | Each subject has a jar. Tap a jar to unfold its stars and reread every note with its date. Jars quiet for 7+ days are pointed out. Tap **+** to add a new jar. |
-| **Next steps list** | Add, reorder ("Do next") and remove steps. |
+| **Next tasks list** | Add, reorder ("Do next") and remove tasks. Each one should be small enough to start in 5 minutes. |
 | **Study together** | See who is studying now and join them. No hours, star counts or rankings are shown. |
-| **Tab bar** | A bottom tab bar with a line icon and label for each section (Next steps, Start, Jars, Together). The current tab is filled black. Swiping between sections still works. |
-| **Demo speed** | In Next steps → Settings, one second counts as one minute. |
+| **Tab bar** | A bottom tab bar with a line icon and label for each section (Next tasks, Start, Jars, Together). The current tab is filled black. Swiping between sections still works. |
+| **Demo speed** | In Next tasks → Settings, one second counts as one minute. |
 
-Data is saved on the device. The app starts with sample subjects, steps and stars; Settings → Reset demo data restores them.
+Data is saved on the device. The app starts with sample jars, tasks and stars; Settings → Reset demo data restores them.
 
 ### Not built yet
 
@@ -54,12 +54,12 @@ src/data.js                   Saving, sample data, jars
 src/components/Star.js        Folded paper star
 src/components/Jar.js         Jar filled with stars
 src/papers.js                 Star papers and the 10-star unlocks
-src/screens/StartPage.js      Home: the next step and one Start button
+src/screens/StartPage.js      Home: the next task and one Start button
 src/screens/FocusScreen.js    5-minute start, keep-going prompt, timer
-src/components/DrawPad.js     Trace a star to check off a step
+src/components/DrawPad.js     Trace a star to check off a task
 src/components/TabBar.js      Bottom tab bar with icons and labels
-src/screens/FoldScreen.js     Note, next step, check-off and the folding animation
+src/screens/FoldScreen.js     Note, next task, check-off and the folding animation
 src/screens/JarsPage.js       Subject jars; tap to unfold notes, + to add a jar
-src/screens/PlanPage.js       Next steps and settings
+src/screens/PlanPage.js       Next tasks and settings
 src/screens/FriendsPage.js    Study together
 ```

@@ -24,12 +24,12 @@ export default function PlanPage({ state, update, onReset }) {
 
   return (
     <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
-      <Text style={styles.h1}>Next steps</Text>
-      <Text style={styles.sub}>Small and concrete, like "Problems 7–10". The top one is what Start shows.</Text>
+      <Text style={styles.h1}>Next tasks</Text>
+      <Text style={styles.sub}>Keep each one small: something you can start in 5 minutes, like "Problems 7–10". The top one is what Start shows.</Text>
 
       <View style={{ marginTop: 18, borderTopWidth: 1, borderColor: colors.line }}>
         {state.steps.length === 0 ? (
-          <Text style={[styles.sub, { paddingVertical: 14 }]}>No steps yet. Start will offer free study.</Text>
+          <Text style={[styles.sub, { paddingVertical: 14 }]}>No tasks yet. Start will offer free study.</Text>
         ) : (
           state.steps.map((st, i) => (
             <View key={st.id} style={styles.row}>
@@ -50,7 +50,7 @@ export default function PlanPage({ state, update, onReset }) {
         )}
       </View>
 
-      <Text style={styles.h2}>Add a step</Text>
+      <Text style={styles.h2}>Add a task</Text>
       <View style={styles.chips}>
         {state.subjects.map((s) => (
           <Pressable
@@ -72,7 +72,7 @@ export default function PlanPage({ state, update, onReset }) {
           placeholder="Read pages 40–45"
           placeholderTextColor="#8A8A8A"
           style={styles.input}
-          accessibilityLabel="New step"
+          accessibilityLabel="New task"
         />
         <Pressable accessibilityRole="button" onPress={addStep} style={styles.addBtn}>
           <Text style={styles.addText}>Add</Text>
@@ -95,7 +95,7 @@ export default function PlanPage({ state, update, onReset }) {
       </View>
       <Pressable accessibilityRole="button" onPress={onReset} style={styles.setting}>
         <Text style={styles.strong}>Reset demo data</Text>
-        <Text style={styles.muted}>Restores the sample subjects, steps and stars.</Text>
+        <Text style={styles.muted}>Restores the sample jars, tasks and stars.</Text>
       </Pressable>
     </ScrollView>
   );

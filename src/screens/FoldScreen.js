@@ -126,7 +126,7 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
           <DrawPad onComplete={() => fold(false)} />
         </View>
         <Pressable accessibilityRole="button" onPress={() => fold(true)} style={styles.outline}>
-          <Text style={styles.outlineText}>Not finished yet, keep this step</Text>
+          <Text style={styles.outlineText}>Not finished yet, keep this task</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => setDrawing(false)} style={styles.ghost}>
           <Text style={styles.ghostText}>Back to my note</Text>
@@ -202,15 +202,15 @@ export default function FoldScreen({ session, subjects, jarItems, totalStars, la
           ))}
         </View>
 
-        <Text style={styles.h2}>What's your next step?</Text>
-        <Text style={styles.help}>Start will show this next time, so you won't have to decide.</Text>
+        <Text style={styles.h2}>What's your next task?</Text>
+        <Text style={styles.help}>Keep it small: something you can start in 5 minutes. Start will show it next time.</Text>
         <TextInput
           value={next}
           onChangeText={setNext}
           placeholder="Problems 7–10"
           placeholderTextColor="#8A8A8A"
           style={styles.input}
-          accessibilityLabel="Next step"
+          accessibilityLabel="Next task"
         />
 
         <Pressable

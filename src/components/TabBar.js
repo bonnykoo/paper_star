@@ -64,7 +64,7 @@ function Icon({ name, active }) {
 }
 
 export const TABS = [
-  { key: 'steps', label: 'Next steps' },
+  { key: 'steps', label: 'Next tasks' },
   { key: 'start', label: 'Start' },
   { key: 'jars', label: 'Jars' },
   { key: 'together', label: 'Together' },
