@@ -32,10 +32,10 @@ export default function FocusScreen({ active, onExtend, onEnd, onCancel }) {
   }, [active.demoSpeed]);
 
   const minutes = elapsedMinutes(active, now);
-  // Real seconds, even in demo speed, so the 15-second rule always applies.
-  const realSeconds = (now - active.startedAt) / 1000;
-  const canFold = realSeconds >= MIN_SECONDS;
-  const secondsToFold = Math.max(1, Math.ceil(MIN_SECONDS - realSeconds));
+  // Seconds as shown on the timer (sped up in demo speed), so the rule matches what the student sees.
+  const timerSeconds = minutes * 60;
+  const canFold = timerSeconds >= MIN_SECONDS;
+  const secondsToFold = Math.max(1, Math.ceil(MIN_SECONDS - timerSeconds));
   const stop = () => (canFold ? onEnd(minutes) : setTooQuick(true));
   const target = targetOf(active);
   const timeUp = minutes >= target;
