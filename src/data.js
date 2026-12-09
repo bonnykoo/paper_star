@@ -43,7 +43,7 @@ function sampleState() {
     gifts: [{ id: 'g0', from: 'Min', note: 'Proud of you for starting today', at: now - 4 * DAY }],
     sent: {}, // friend name -> time the last star was sent
     active: null,
-    demoSpeed: false,
+    demoSpeed: true, // on by default for filming demos; turn off in Settings
     countUp: true, // timer counts up by default; Settings can switch to counting down
     welcomed: false, // the welcome screen shows once
   };
