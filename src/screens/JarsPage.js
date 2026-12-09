@@ -2,8 +2,18 @@ import { useState } from 'react';
 import { View, Text, Pressable, ScrollView, TextInput, StyleSheet } from 'react-native';
 import Jar from '../components/Jar';
 import Star from '../components/Star';
-import { colors, NEGLECTED_DAYS } from '../theme';
-import { newId, jarFor, jarItems, isNeglected, formatDate, formatMinutes } from '../data';
+import { colors } from '../theme';
+import { newId, jarFor, jarItems, formatDate, formatMinutes } from '../data';
+
+const ENCOURAGEMENTS = [
+  'Every star in here started with five small minutes.',
+  'Small steps still move you forward.',
+  'You showed up. That is the hardest part.',
+  'Progress, not perfection.',
+  'One task at a time is enough.',
+  'A slow day still counts.',
+  'Look how far your jars have come.',
+];
 import { FRIEND_PAPER, PAPERS, paperById, unlockedCount, starsToNext, STARS_PER_UNLOCK } from '../papers';
 
 // One jar per subject. Tap a jar to unfold its stars and reread what you did.
@@ -104,7 +114,8 @@ export default function JarsPage({ state, update }) {
     );
   }
 
-  const neglected = state.subjects.filter((s) => isNeglected(state, s.id));
+  // A new encouraging line each day.
+  const quote = ENCOURAGEMENTS.at(Math.floor(Date.now() / 864e5) % ENCOURAGEMENTS.length);
   const total = state.sessions.length;
   const unlocked = unlockedCount(total);
   const toNext = starsToNext(total);
@@ -169,15 +180,10 @@ export default function JarsPage({ state, update }) {
         </View>
       ) : null}
 
-      {neglected.length ? (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Quiet for a while</Text>
-          <Text style={styles.cardText}>
-            {neglected.map((s) => s.name).join(', ')} {neglected.length === 1 ? 'has' : 'have'} had no new star in{' '}
-            {NEGLECTED_DAYS}+ days.
-          </Text>
-        </View>
-      ) : null}
+      <View style={styles.quote}>
+        <Star size={18} />
+        <Text style={styles.quoteText}>{quote}</Text>
+      </View>
 
       {state.gifts?.length ? (
         <>
@@ -266,6 +272,8 @@ const styles = StyleSheet.create({
   editRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
   saveBtn: { height: 38, paddingHorizontal: 16, borderRadius: 10, backgroundColor: colors.ink, justifyContent: 'center' },
   saveText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  quote: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.soft, borderRadius: 12, padding: 14, marginTop: 20 },
+  quoteText: { flex: 1, fontSize: 15, fontWeight: '500', color: colors.ink, lineHeight: 21 },
   back: { height: 44, justifyContent: 'center' },
   backText: { fontSize: 16, color: colors.ink, fontWeight: '500' },
   note: { flexDirection: 'row', gap: 12, paddingVertical: 14, borderTopWidth: 1, borderColor: colors.line },
